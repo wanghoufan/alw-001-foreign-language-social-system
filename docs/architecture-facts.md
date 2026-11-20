@@ -282,6 +282,8 @@
 - 组包：`buildWeeklyPack` 先按模式配额占位，超额的同模式素材进候补（③b），题量不足时用候补补满，**不串模式、不造假题**。
 - 课程来源条目统一走模式 3（中文整句→英文完整句），题干直接用卡片中文提示；变式条目带 `tag`（换人称/换句式/换对象/换时态）写进题干。
 - 持久化哨兵：`S.n08.remoteLoaded` 未置位且本地空库时，`n08Save` 不推送；`n08Ensure` 首次创建状态后自动 `n08Sync`。
-- 当前装机：0.9.65 / vc133（OPPO PLG110），题库 `n08w-20261118-10-4e18c2a8`（10 题，1-02 + 2-17）。
+- 当前装机：0.9.66 / vc134（Redmi Note 12 Pro），题库 `n08w-20261118-10-4e18c2a8`（10 题，1-02 + 2-17）。
+- 查询入库：`DirectCloud.draftEn()` 返回 `{en, phrases[]}`；条目存 `phrases` 与 `kind=query`（课程为 `kind=course`）。
+- 复习分块：顶部「本日 / 本周」各统计今天 / 近 7 天；课程包走 `N08W.buildWeeklyPack` + `n08PackPrompt`，随手包走 `n08GenCasualPack` + `n08CasualPrompt`（整句 / 整段复述 / 词组），两套包 `kind` 区分、互不混排。
 - 原地录音：原生 `requestInlineRecording()` 置 `inlineRecording=true`，跳过 `showSocialMatePanel()` 的 `?live=1` 重载；`requestRecording()` 与 `stopStreaming()` 均复位该标记。页面 `smNativeRecordingStarted` 在 `S.n08.capture` 时不切聊天页。
 - 双语片段：`S.n08.passages[{id,title,zh,en,phrases[],createdAt}]` 随 `/v12/api/n08` state 持久化；解析 `n08ParsePaste` 支持 `中文 | 英文`、整段中英对照、`中文 english` 词组；播放经 `window.__n08Audio` 复用 smq 队列与豆包 Web Audio。

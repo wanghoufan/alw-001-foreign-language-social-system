@@ -75,19 +75,35 @@ public final class DirectCloud {
         if (text.isEmpty()) throw new LocalHttpException(400, "INVALID_INPUT", "缺少中文内容");
         if (text.length() > 2000) throw new LocalHttpException(400, "TEXT_TOO_LARGE", "中文内容超过 2000 字上限");
         if (!text.matches(".*[\\u3400-\\u9fff].*")) {
-            return new JSONObject().put("ok", true).put("en", text).put("draft", true)
+            return new JSONObject().put("ok", true).put("en", text).put("phrases", new JSONArray()).put("draft", true)
                     .put("mode", "passthrough").put("provider", "deepseek")
                     .put("billing", new JSONObject().put("costCny", 0));
         }
         boolean pickBest = body.optBoolean("pickBest", false);
-        String system = pickBest
-                ? "You are helping a Chinese speaker say something in natural spoken English. First silently draft TWO different natural spoken English versions of the user's Chinese text, compare them for naturalness and spoken rhythm, then output ONLY the better one. Keep the meaning and personal details. No quotes, no explanation, no alternatives."
-                : "Write one natural, spoken-style English version of the user's Chinese text. Keep the meaning and personal details. Output only the English sentence, no quotes, no explanation.";
+        // 一次调用同时产出英文与词组，供表达页统一按「中文/英文/词组」结构入库与复习。
+        String system = (pickBest
+                ? "You are helping a Chinese speaker say something in natural spoken English. First silently draft TWO different natural spoken English versions of the user's Chinese text, compare them for naturalness and spoken rhythm, then keep the better one. "
+                : "You are helping a Chinese speaker say something in natural spoken English. ")
+                + "Return ONLY valid JSON, no markdown fence and no explanation, in exactly this shape: "
+                + "{\"en\":\"...\",\"phrases\":[{\"zh\":\"...\",\"en\":\"...\"}]}. "
+                + "Rules: en keeps the meaning and all personal details, in spoken style. "
+                + "phrases must be 3-6 short useful chunks that actually appear in en; zh must be Chinese of 2-8 characters; en must be the exact words used in en; never put a full sentence in phrases.";
         JSONArray messages = new JSONArray()
                 .put(new JSONObject().put("role", "system").put("content", system))
                 .put(new JSONObject().put("role", "user").put("content", text));
-        String out = chat(messages, 420, "ai:draft-en", estimateDeepSeekChars(text.length(), 420));
-        JSONObject result = new JSONObject().put("ok", true).put("en", out.trim()).put("draft", true)
+        String out = chat(messages, 560, "ai:draft-en", estimateDeepSeekChars(text.length(), 560));
+        String en = out.trim();
+        JSONArray phrases = new JSONArray();
+        try {
+            JSONObject payload = new JSONObject(extractJson(out));
+            String parsedEn = payload.optString("en", "").trim();
+            if (!parsedEn.isEmpty()) en = parsedEn;
+            JSONArray parsedPhrases = payload.optJSONArray("phrases");
+            if (parsedPhrases != null) phrases = parsedPhrases;
+        } catch (Exception ignored) {
+            // 模型没按 JSON 返回时保留纯文本英文，词组为空，不影响入库
+        }
+        JSONObject result = new JSONObject().put("ok", true).put("en", en).put("phrases", phrases).put("draft", true)
                 .put("mode", "direct").put("provider", "deepseek").put("pickBest", pickBest);
         result.put("billing", new JSONObject().put("costCny", lastCostCny));
         return result;

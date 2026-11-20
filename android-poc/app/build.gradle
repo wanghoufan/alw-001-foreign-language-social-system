@@ -56,8 +56,8 @@ android {
         minSdk 26
         targetSdk 35
         // V1.7：本机页面 + SQLite 本地真源。
-        versionCode 133
-        versionName '0.9.65'
+        versionCode 134
+        versionName '0.9.66'
     }
     sourceSets {
         main {
