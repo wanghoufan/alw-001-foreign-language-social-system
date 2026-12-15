@@ -1,5 +1,7 @@
 package app.socialmate.dualmic.local;
 
+import app.socialmate.dualmic.AsrDiag;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -147,7 +149,9 @@ public final class LocalServer {
             asrBuffer.addLast(new AsrRecord(asrSeq, frame));
             while (asrBuffer.size() > ASR_REPLAY_BUFFER) asrBuffer.removeFirst();
             // 有订阅者才推送；推送只是入队，写失败由各自写线程移除客户端。
-            for (SseClient client : sseClients) client.enqueue(frame);
+            int pushed = 0;
+            for (SseClient client : sseClients) { client.enqueue(frame); pushed++; }
+            if (pushed > 0) AsrDiag.get().pagePushed(pushed);
         }
     }
 
@@ -289,16 +293,43 @@ public final class LocalServer {
             if (direct.canAi()) {
                 JSONObject req = parseJson(body);
                 JSONObject result;
-                if (path.equals("/api/ai/translate")) result = direct.translate(req);
-                else if (path.equals("/api/ai/draft-en")) result = direct.draftEn(req);
-                else if (path.equals("/api/ai/analyze")) result = direct.analyze(req);
-                else if (path.equals("/api/ai/term")) result = direct.term(req);
-                else throw new LocalHttpException(404, "AI_PATH_UNKNOWN", "未知 AI 路径");
-                writeJson(out, 200, result);
-                return;
+                long t0 = System.nanoTime();
+                boolean isTrans = path.equals("/api/ai/translate") || path.equals("/api/ai/draft-en");
+                String dir = path.equals("/api/ai/draft-en") ? "zh" : "en";
+                try {
+                    if (path.equals("/api/ai/translate")) result = direct.translate(req);
+                    else if (path.equals("/api/ai/draft-en")) result = direct.draftEn(req);
+                    else if (path.equals("/api/ai/analyze")) result = direct.analyze(req);
+                    else if (path.equals("/api/ai/term")) result = direct.term(req);
+                    else throw new LocalHttpException(404, "AI_PATH_UNKNOWN", "未知 AI 路径");
+                    if (isTrans) AsrDiag.get().translate(dir, okTranslate(result), codeTranslate(result),
+                            (System.nanoTime() - t0) / 1000000L);
+                    writeJson(out, 200, result);
+                    return;
+                } catch (Exception e) {
+                    if (isTrans) AsrDiag.get().translate(dir, false,
+                            e instanceof LocalHttpException ? ((LocalHttpException) e).code : "EXCEPTION",
+                            (System.nanoTime() - t0) / 1000000L);
+                    throw e;
+                }
             }
-            writeBytes(out, 200, "application/json; charset=utf-8",
-                    cloudJson("POST", path.replace("/api/ai/", "/v1/ai/"), body).getBytes(StandardCharsets.UTF_8), false);
+            long g0 = System.nanoTime();
+            String gwPath = path.replace("/api/ai/", "/v1/ai/");
+            try {
+                String gw = cloudJson("POST", gwPath, body);
+                if (path.equals("/api/ai/translate") || path.equals("/api/ai/draft-en")) {
+                    boolean ok = gw.contains("\"ok\":true") || gw.contains("\"ok\": true");
+                    AsrDiag.get().translate(path.equals("/api/ai/draft-en") ? "zh" : "en", ok,
+                            ok ? "GATEWAY" : "GATEWAY_FAIL", (System.nanoTime() - g0) / 1000000L);
+                }
+                writeBytes(out, 200, "application/json; charset=utf-8", gw.getBytes(StandardCharsets.UTF_8), false);
+            } catch (Exception e) {
+                if (path.equals("/api/ai/translate") || path.equals("/api/ai/draft-en")) {
+                    AsrDiag.get().translate(path.equals("/api/ai/draft-en") ? "zh" : "en", false,
+                            "GATEWAY_EXCEPTION", (System.nanoTime() - g0) / 1000000L);
+                }
+                throw e;
+            }
             return;
         }
         if (path.equals("/v12/api/tts/synthesize") && "POST".equals(method)) {
@@ -896,6 +927,23 @@ public final class LocalServer {
             out.put("ok", false).put("code", code).put("error", message);
         } catch (Exception ignored) {}
         return out;
+    }
+
+    /** P0-1：翻译结果归类，只看是否拿到可用译文，不记录正文。 */
+    private static boolean okTranslate(JSONObject result) {
+        if (result == null) return false;
+        if (!result.optBoolean("ok", true)) return false;
+        if ("passthrough".equals(result.optString("mode", ""))) return false;
+        String en = result.optString("en", "");
+        String zh = result.optString("zh", "");
+        return !en.trim().isEmpty() || !zh.trim().isEmpty();
+    }
+
+    private static String codeTranslate(JSONObject result) {
+        if (result == null) return "EMPTY";
+        if (!result.optBoolean("ok", true)) return result.optString("code", "NOT_OK");
+        if ("passthrough".equals(result.optString("mode", ""))) return "PASSTHROUGH";
+        return okTranslate(result) ? "OK" : "EMPTY";
     }
 
     private static JSONObject parseJson(byte[] body) throws Exception {

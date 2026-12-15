@@ -43,7 +43,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class SessionArchive {
     public interface Listener { void onArchiveStatus(String text); }
     /** 令牌来源：设备配对换来的短期令牌（不再接受手填长期令牌）。 */
-    public interface TokenProvider { String currentToken(); }
+    public interface TokenProvider {
+        String currentToken();
+        /** 是否已完成设备配对；未知时默认 true，避免改变既有上传行为。 */
+        default boolean paired() { return true; }
+    }
     /**
      * 401 恢复：用设备证明现取一张新令牌。实现方必须自身做网络请求，
      * 只在后台上传线程调用；返回空串表示无法刷新（未配对/已被撤销）。
@@ -94,6 +98,8 @@ public final class SessionArchive {
     private volatile String lastSyncedAt = "";
     /** 机器可读的失败分类：OFFLINE / AUTH / THROTTLED / SERVER / TOO_LARGE / REJECTED / CONFIG。 */
     private volatile String lastErrorCode = "";
+    /** 最近一次上传是否因网络不可达失败；用于把 OFFLINE 与 401/403/CONFIG 区分开。 */
+    private volatile boolean networkDown = false;
     private volatile int lastHttpStatus;
     /** 启动时从残留 current.json 补进 outbox 的会话数；无法解析的进 quarantine。 */
     private volatile int recoveredSessions;
@@ -202,6 +208,41 @@ public final class SessionArchive {
 
     public String lastError() {
         return lastError;
+    }
+
+    /** P0-4：页面同步提示读这些只读状态，不触发任何网络。 */
+    public String lastErrorCode() { return lastErrorCode; }
+
+    public int lastHttpStatusValue() { return lastHttpStatus; }
+
+    public boolean networkDown() { return networkDown; }
+
+    public boolean everSynced() { return everSynced; }
+
+    public boolean tokenReady() { return !effectiveToken().isEmpty(); }
+
+    public boolean paired() { TokenProvider p = tokenProvider; return p == null || p.paired(); }
+
+    /** 一份可直接下发页面的状态 JSON（只含计数与状态码，无原文）。 */
+    public String syncStatusJson() {
+        try {
+            SyncState.State st = SyncState.classify(!archiveUrl().isEmpty(), paired(), tokenReady(), !networkDown, lastHttpStatus);
+            return new JSONObject()
+                    .put("state", st.name().toLowerCase(java.util.Locale.ROOT))
+                    .put("code", SyncState.code(st))
+                    .put("message", SyncState.message(st))
+                    .put("pending", pendingCount())
+                    .put("paired", paired())
+                    .put("tokenReady", tokenReady())
+                    .put("networkDown", networkDown)
+                    .put("lastHttpStatus", lastHttpStatus)
+                    .put("lastErrorCode", lastErrorCode)
+                    .put("everSynced", everSynced)
+                    .put("configMissing", configMissing)
+                    .toString();
+        } catch (Exception e) {
+            return "{\"state\":\"unknown\",\"code\":\"UNKNOWN\"}";
+        }
     }
 
     public String lastSyncedAt() {
@@ -342,6 +383,7 @@ public final class SessionArchive {
             segments.put(segment);
             writeAtomic(new File(root, "current.json"), current.toString());
             savedSegments = segments.length();
+            AsrDiag.get().archived(true, text.length());
             writeState();
         } catch (Exception e) {
             lastError = e.getClass().getSimpleName();
@@ -414,10 +456,18 @@ public final class SessionArchive {
         }
         String url = archiveUrl();
         String token = effectiveToken();
-        if (url.isEmpty() || token.isEmpty()) {
-            configMissing = true;
-            lastErrorCode = "CONFIG";
+        // P0-4：发请求之前就能分类——未配对 / 令牌预热 / 配置缺失 / 离线 / 401 / 403，
+        // 只有 READY 才真正出网；其余状态把原因写进 state.json 供页面显示，不伪造已同步。
+        TokenProvider provider = tokenProvider;
+        boolean paired = provider == null || provider.paired();
+        SyncState.State sync = SyncState.classify(!url.isEmpty(), paired, !token.isEmpty(), !networkDown, lastHttpStatus);
+        if (!SyncState.shouldSend(sync)) {
+            configMissing = sync == SyncState.State.CONFIG;
+            lastErrorCode = SyncState.code(sync);
+            AsrDiag.get().anomaly("sync " + SyncState.code(sync));
+            writeState();
             notifyStatus();
+            if (SyncState.retryable(sync)) scheduleRetry();
             return;
         }
         configMissing = false;
@@ -438,6 +488,19 @@ public final class SessionArchive {
             File[] listed = outbox.listFiles((dir, name) -> name.endsWith(".json"));
             List<File> files = listed == null ? new ArrayList<>() : new ArrayList<>(Arrays.asList(listed));
             files.sort((a, b) -> a.getName().compareTo(b.getName()));
+            // P0-4：同一会话 ID 只投一次（重复导出/副本/并发重试不再各投一份）。
+            java.util.List<String> names = new ArrayList<>();
+            for (File f : files) names.add(f.getName());
+            java.util.Set<String> acked = new java.util.HashSet<>();
+            for (File f : files) {
+                String id = OutboxPlan.idOf(f.getName());
+                if (isExported(id)) acked.add(id);
+            }
+            java.util.List<String> planned = OutboxPlan.plan(names, acked);
+            java.util.Map<String, File> byName = new java.util.HashMap<>();
+            for (File f : files) byName.put(f.getName(), f);
+            files.clear();
+            for (String n : planned) { File f = byName.get(n); if (f != null) files.add(f); }
             for (File file : files) {
                 Upload result = upload(file, url, token);
                 if (!result.ok && result.expired && !tokenRefreshed) {
@@ -464,6 +527,8 @@ public final class SessionArchive {
                     break;
                 }
                 writeAck(file.getName(), result.hash);
+                networkDown = false;
+                AsrDiag.get().archived(true, 0);
                 ok++;
             }
         } finally {
@@ -589,6 +654,8 @@ public final class SessionArchive {
             lastError = e.getClass().getSimpleName();
             lastErrorCode = "OFFLINE";
             lastHttpStatus = 0;
+            networkDown = true;
+            AsrDiag.get().archived(false, 0);
             return new Upload(false, true, null);
         } finally {
             if (connection != null) connection.disconnect();
@@ -697,6 +764,13 @@ public final class SessionArchive {
                     .put("recoveredSessions", recoveredSessions)
                     .put("quarantinedSessions", quarantinedSessions)
                     .put("maxUploadBytes", MAX_UPLOAD_BYTES)
+                    .put("syncState", SyncState.code(SyncState.classify(
+                            !archiveUrl().isEmpty(),
+                            tokenProvider == null || tokenProvider.paired(),
+                            !effectiveToken().isEmpty(),
+                            !networkDown,
+                            lastHttpStatus)))
+                    .put("networkDown", networkDown)
                     .put("tokenSource", "device-pairing")
                     .put("updatedAt", Instant.now().toString());
             writeAtomic(new File(root, "state.json"), state.toString());

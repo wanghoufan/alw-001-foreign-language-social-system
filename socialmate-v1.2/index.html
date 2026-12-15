@@ -145,8 +145,8 @@ html{font-size:16px}body{font-size:var(--reading-body);line-height:1.65}
 .consent-line input{width:19px;height:19px;flex:0 0 19px;margin:4px 0 0}
 
 .live-status{font-size:var(--reading-meta);color:var(--muted);align-self:center}
-.live-interim{font-size:var(--reading-en);line-height:1.65;color:var(--pine);border-top:1px dashed var(--stroke);padding:10px 15px;min-height:42px}
-.live-interim:empty{display:none}
+.live-interim{font-size:var(--reading-en);line-height:1.65;color:var(--pine);border-top:1px dashed var(--stroke);padding:10px 15px;height:42px;overflow:hidden}
+.live-interim:empty{visibility:hidden}
 .conversation .bubble small{font-size:var(--reading-meta);display:block;opacity:.75;line-height:1.55}
 /* V1.3 — 私有在线人物 / 建议卡 / 收藏 / 安全区 */
 .tag.ok{background:var(--soft);color:var(--pine);border-color:transparent}
@@ -235,7 +235,7 @@ details.chatsetup>summary::after,details.manualextra>summary::after{content:' �
 details.chatsetup[open]>summary::after,details.manualextra[open]>summary::after{content:' ▴'}
 .chatsetup .consent-line input{margin-top:2px}
 .manualbody textarea{width:100%;min-height:70px;resize:vertical;background:var(--paper);color:var(--ink);border:1px solid var(--stroke);border-radius:9px;padding:11px;font-size:14px}
-.connpill{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid var(--stroke);color:var(--muted);font-size:11px}.convwrap{position:relative}.backlatest{position:absolute;top:6px;right:10px;z-index:5;border:1px solid var(--pine);background:var(--paper);color:var(--pine);border-radius:999px;font-size:12px;padding:4px 10px}.backlatest.hidden{display:none}
+.connpill{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid var(--stroke);color:var(--muted);font-size:11px}.convwrap{position:relative}.backlatest{position:absolute;bottom:8px;right:10px;z-index:5;border:1px solid var(--pine);background:var(--paper);color:var(--pine);border-radius:999px;font-size:12px;padding:4px 10px}.backlatest.hidden{display:none}
 .chatv15{display:flex;flex-direction:column;gap:12px;min-width:0}
 .chathead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--stroke);border-radius:16px;padding:10px 12px;position:sticky;top:0;z-index:6}
 .personpick{display:flex;align-items:center;gap:6px;flex:1;min-width:160px;font-size:15px;color:var(--muted)}
@@ -494,9 +494,13 @@ header.top.chatmode{gap:5px;padding:2px 10px;min-height:0}
 .v152endraft.loading,.v152endraft.err{margin-left:41px;font-size:15px;font-weight:400}
 .v152endraft.loading{color:var(--muted)}
 .v152endraft.err{color:var(--amber,#a35d18)}
+.v152dual{margin:2px 0 0 36px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.v152dual .v152endraft{margin:0}
+.v152dualtag{font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--stroke);border-radius:999px;padding:1px 7px}
+.v152dual button.v152tr{font-size:12px;min-height:24px;text-decoration:none;border:1px solid var(--stroke);border-radius:999px;padding:1px 8px}
 @media(max-width:430px){header.top.chatmode .right{display:none}}
 @media(max-width:400px){.topactions.chatops{gap:4px}.topactions.chatops .v152state{max-width:26vw;font-size:14px;padding:4px 7px}.topactions.chatops .v152enbtn{padding:0 8px}.topactions.chatops .v152start,.topactions.chatops .v152stop,.topactions.chatops .v152pause,.topactions.chatops .v152end{padding:0 9px}}
-.v152subs{flex:3 1 0;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;border-bottom:2px solid var(--pine);padding-bottom:4px}
+.v152subs{flex:3 1 0;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;border-bottom:2px solid var(--pine);padding-bottom:4px;position:relative}
 .v152msgs{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px;padding:2px 0}
 .v152bubble{background:var(--paper);border:1px solid var(--stroke);border-radius:12px;padding:7px 10px 6px}
 .v152bubble.mine{background:var(--soft)}
@@ -554,8 +558,14 @@ header.top.chatmode{gap:5px;padding:2px 10px;min-height:0}
 .v152mini:after,.v152fav:after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 .v152fav{position:relative;border:1px solid var(--stroke);background:var(--paper);border-radius:8px;min-height:30px;min-width:36px;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--amber,#a35d18)}
 .v152fav.on{background:var(--soft);border-color:var(--amber,#a35d18)}
-.v152badgewrap{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;padding:0;background:var(--bg)}
-.v152badgewrap .badge{font-size:15px;min-height:36px}
+.v152sugghead{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:2px 0 4px;background:var(--paper)}
+.v152suggt{font-size:13px;font-weight:800;color:var(--pine);letter-spacing:.3px}
+.v152suggbadge{font-size:11px;color:#fff;background:#e2574c;border-radius:999px;padding:2px 7px;line-height:1.5}
+.v152suggbadge.hidden{display:none}
+.suggrefresh{margin-left:auto;font-size:12px;color:var(--pine);background:#f4fbf8;border:1px solid #bfe3d6;border-radius:999px;padding:6px 12px;min-height:34px;min-width:82px}
+.suggrefresh.busy{color:var(--muted);border-color:var(--stroke);background:#f7f9fa}
+.suggstale{font-size:11px;color:#b4553f;margin:0 0 4px}
+.suggstale.hidden{display:none}
 .v152refs{flex:0 0 36px;min-height:0;max-height:38px;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:1px 1px 2px;scrollbar-width:none}
 .v152refs::-webkit-scrollbar{display:none}
 .v152chip{white-space:nowrap;border:1px solid #cddbd2;background:var(--soft);color:var(--pine);border-radius:999px;padding:2px 8px;font-size:14px;min-height:28px;display:inline-flex;align-items:center}
@@ -570,6 +580,11 @@ header.top.chatmode{gap:5px;padding:2px 10px;min-height:0}
 .v152sheet h2{font-size:23px;margin:2px 0 4px;text-align:center}
 .v152sheet h3{font-size:23px;margin:0 0 1px}
 .v152sheet .v152sub{font-size:15px;color:var(--muted);text-align:center;margin:0 0 12px}
+.v152srow{display:flex;gap:9px;justify-content:center;margin-top:8px}
+.v152srow .btn{flex:1 1 0;min-height:40px}
+.v152older{display:block;margin:2px auto 6px;border:1px solid var(--stroke);background:var(--paper);color:var(--muted);border-radius:999px;font-size:13px;padding:4px 12px}
+.smSyncPill{margin:0 0 6px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.smSyncPill.unpaired,.smSyncPill.config,.smSyncPill.unauthorized,.smSyncPill.forbidden{color:var(--amber,#a35d18)}
 .v152sheet .v152stack{display:flex;flex-direction:column;gap:8px}
 .v152sheet>.v152big{width:100%}
 .v152big{min-height:50px;border-radius:13px;border:1px solid var(--pine);background:var(--pine);color:#fff;font-size:19px;font-weight:800}
@@ -1165,6 +1180,13 @@ const LIVE_MODE=/[?&]live=1(?:&|$)/.test(String(window.location?.search||''));
 let S={tab:'topics',topic:'works',group:'A',q:'',cat:'全部',storyTag:'全部',person:'',session:null,recs:[],ai:null,aiState:'demo',aiError:'',aiSeq:0,asrState:'off',asrInterim:'',asrStream:null,asrSeen:new Set(),lastLiveAiAt:0,review:'',details:null,asrWanted:false,asrRetry:0,asrRetryTimer:null,cloudConsentPref:false,autoTop:true,speakerSwapN:0,suggFreeze:false,suggSig:'',suggStale:''};
 S.v152=S.v152||{immersive:false,view:'chat',translated:new Set(),zhOpen:new Set(),favs:new Set(),share:null,origin:null,menu:false,stopSheet:false,shareZh:false,term:null,personSheet:false};
 S.v152.enTarget=S.v152.enTarget||'';S.v152.paused=!!S.v152.paused;
+/* 现场连续双译（P0-2）：默认关闭，必须用户显式开启并同意费用后才逐句调用。
+   队列只存消息 ID，不存原文；done 按稳定消息 ID 去重，重放/临时结果/ mock 不入队。 */
+S.v152.dual=S.v152.dual||{on:false,consent:false,queue:[],inflight:0,max:2,done:new Set(),ticks:0,fail:0};
+// 同意状态带 TTL（12 小时）：过期即视为未同意，避免长期粘住后静默产生付费请求。
+try{const raw=sessionStorage.getItem('sm.dualConsent');if(raw){const o=JSON.parse(raw);const ttl=Number(o&&o.ttl||0);S.v152.dual.consent=!!(o&&o.ok===1&&ttl>Date.now())}}catch{}
+S.v152.dual.on=!!(SAV.dualTranslate===true&&S.v152.dual.consent);
+S.v152.msgWindow=Number(S.v152.msgWindow||80)||80;
 if(!S.v152.termCache||typeof S.v152.termCache!=='object')S.v152.termCache=SAV.termCache||{};
 try{S.v152.voiceZh=S.v152.voiceZh||localStorage.getItem('sm.ttsVoiceZh')||'zh_female_xiaohe_uranus_bigtts';S.v152.voiceEn=S.v152.voiceEn||localStorage.getItem('sm.ttsVoiceEn')||'en_male_tim_uranus_bigtts';S.v152.ttsEngine=S.v152.ttsEngine||localStorage.getItem('sm.ttsEngine')||'doubao';S.v152.voice=S.v152.voice||localStorage.getItem('sm.ttsVoice')||'zh_female_xiaohe_uranus_bigtts';if(!['zh_female_xiaohe_uranus_bigtts','zh_male_m191_uranus_bigtts','zh_female_yingyujiaoxue_uranus_bigtts'].includes(S.v152.voice)){S.v152.voice='zh_female_xiaohe_uranus_bigtts';try{localStorage.setItem('sm.ttsVoice',S.v152.voice)}catch{}}}catch{}
 window.__smProfile={snapshot:()=>({stories:SAV.stories,people:SAV.people,updatedAt:SAV.updatedAt||null}),apply:p=>{if(Array.isArray(p.stories))SAV.stories=p.stories;if(Array.isArray(p.people))SAV.people=p.people;if(p.updatedAt)SAV.updatedAt=p.updatedAt;persist();render();}};const persist=()=>{SAV.updatedAt=new Date().toISOString();try{localStorage.setItem('alw-preview-v1',JSON.stringify(SAV))}catch{}},tip=msg=>{let t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2200)};
@@ -1412,15 +1434,21 @@ function chat(){
  if(S.v152.view==='origin')return originView();
  if(S.session)S.session.messages.forEach(m=>{if(m.speaker)speakerLabel(m.speaker)});
  const msgs=S.session?S.session.messages:[];
- const tail=msgs.slice(-80);
+ const tail=smVisibleMessages();
+ const older=msgs.length>tail.length;
+ const olderN=older?Math.min(80,msgs.length-tail.length):0;
  return `<div class="chatv15 v152">
  ${S.v152.menu?vsMenu():''}
+ ${S.v152.dualSheet?vsDualSheet():''}
+ ${smSyncPill()}
  <section class="v152subs" id="v152subs" aria-label="对话">
+  <button type="button" id="backlatest" class="backlatest hidden" data-act="latest">回到最新 ↑</button>
   <div id="asrInterim" class="live-interim" aria-live="polite">${esc(S.asrInterim||'')}</div>
-  <div id="messages" class="v152msgs">${tail.length?tail.map(m=>bubbleHTML(m)).join(''):'<div class="stateempty">'+esc(t('chat.empty'))+'</div>'}</div>
+  <div id="messages" class="v152msgs">${tail.length?tail.map(m=>bubbleHTML(m)).join(''):'<div class="stateempty">'+esc(t('chat.empty'))+'</div>'}${older?`<button type="button" class="v152older" data-act="older">载入更早的 ${olderN} 句</button>`:''}</div>
  </section>
  <section class="v152coach" id="suggestionArea" aria-label="接话建议">
-  <div class="v152badgewrap"><button type="button" id="suggNewBadge" class="badge hidden" data-act="refresh-sugg">有新的接话建议 · 点击更新</button></div>
+  <div class="v152sugghead"><span class="v152suggt">接话建议</span><span id="suggBadge" class="v152suggbadge hidden">0 条新</span><button type="button" id="suggRefresh" class="suggrefresh" data-act="refresh-sugg">↻ 换一批</button></div>
+  <p id="suggStaleNote" class="suggstale hidden"></p>
   <div id="coachresults"></div>
  </section>
  <div class="v152refs" id="refresults" aria-label="关联资料"></div>
@@ -1430,10 +1458,35 @@ ${S.v152.stopSheet?vsStopSheet():''}
   ${S.v152.share?vsShareSheet():''}
  </div>`;
 }
+function vsDualSheet(){
+ return `<div class="v152scrim" data-v152="dual-cancel"></div><div class="v152sheet" role="dialog" aria-label="开启现场翻译">
+  <h2>开启现场翻译</h2>
+  <p class="v152sub">每一条真实识别结果都会自动翻译：你说中文出英文，对方说英文出中文。每次一条、按次计费；关闭后不再产生请求。</p>
+  <p class="v152sub">临时结果、演示数据和历史重放不会触发翻译；没拿到译文会显示「重试」，不会静默留空。</p>
+  <div class="v152srow"><button type="button" class="btn" data-v152="dual-cancel">暂不开启</button><button type="button" class="btn mainbtn" data-v152="dual-consent">同意并开启</button></div>
+ </div>`;
+}
+function smSyncStatus(){
+ const b=(typeof window!=='undefined')?window.SocialMateAndroid:null;
+ let raw='';
+ try{raw=b&&typeof b.syncStatus==='function'?String(b.syncStatus()||''):''}catch{raw=''}
+ if(!raw)return null;
+ try{return JSON.parse(raw)}catch{return null}
+}
+function smSyncPill(){
+ const o=smSyncStatus();if(!o)return '';
+ const map={unpaired:'未配对：本机不会上传',warming:'令牌预热中：稍后自动上传',offline:'离线：已存本机，恢复后上传',unauthorized:'401 未授权：需要重新配对',forbidden:'403 被拒绝：不重试',config:'配置缺失：上传前已阻断',ready:'已连接，可上传'};
+ const label=map[String(o.state||'')]||String(o.message||'');
+ if(!label)return '';
+ const pend=Number(o.pending||0);
+ const retry=(o.state==='offline'||o.state==='warming'||o.state==='ready')?'<button type="button" class="v152tr" data-act="sync-now">立即同步</button>':'';
+ return `<div class="smSyncPill ${esc(String(o.state||''))}">${esc(label)}${pend>0?' · 待传 '+pend+' 份':''}${retry}</div>`;
+}
 function vsMenu(){
  return `<div class="v152menubg" data-v152="menu-close"></div><div class="v152menu" id="v152menu">
   <small>连接：${esc(connModeLabel()||'未连接')}</small>
   <button type="button" data-v152="swap">对调说话人</button>
+  <button type="button" data-v152="dual">现场翻译：${S.v152.dual&&S.v152.dual.on?'开':'关'}</button>
   <button type="button" data-v152="diag">诊断 / 设置</button>
   <button type="button" data-v152="exit">退出全屏</button>
  </div>`;
@@ -1549,11 +1602,53 @@ function originView(){
  <div class="v152originfoot">录音在后台继续 · 点左上「返回对话」即可接着说</div>
  </div>`;
 }
+/* 阅读方向（P0-3b）：统一「上新下旧」——最新一句在最上面。窗口默认 80 条，向下扩容；扩容不丢历史。 */
+function smVisibleMessages(){
+ const msgs=(S.session&&S.session.messages)||[];
+ const n=Math.max(80,Number(S.v152.msgWindow||80)||80);
+ return msgs.slice(-n).reverse();
+}
+function smBottomGap(box){
+ if(!box)return 0;
+ const h=Number(box.clientHeight||0),sh=Number(box.scrollHeight||0),st=Number(box.scrollTop||0);
+ return Math.max(0,sh-h-st);
+}
+/* 最新在顶部：scrollTop ≤40px 就算「贴着最新」，其余情况视为用户在下翻看历史 */
+function smTopGap(box){
+ if(!box)return 0;
+ return Math.max(0,Number(box.scrollTop||0));
+}
+function smCaptureAnchor(){
+ const box=$('#messages');
+ if(!box||typeof box.querySelectorAll!=='function')return null;
+ const boxTop=typeof box.getBoundingClientRect==='function'?box.getBoundingClientRect().top:0;
+ const kids=box.querySelectorAll('[data-mid]');
+ for(const el of kids){
+  const top=typeof el.getBoundingClientRect==='function'?el.getBoundingClientRect().top-boxTop:0;
+  if(top>=-1)return {id:el.dataset.mid,off:top,scroll:Number(box.scrollTop||0)};
+ }
+ return null;
+}
+function smRestoreAnchor(a){
+ if(!a)return false;
+ const box=$('#messages');
+ if(!box||typeof box.querySelector!=='function')return false;
+ const el=box.querySelector('[data-mid="'+String(a.id).replace(/"/g,'')+'"]');
+ if(!el||typeof box.getBoundingClientRect!=='function')return false;
+ const boxTop=box.getBoundingClientRect().top;
+ const off=el.getBoundingClientRect().top-boxTop;
+ box.scrollTop=Math.max(0,Number(box.scrollTop||0)+(off-Number(a.off||0)));
+ return true;
+}
 function vsRefreshMessages(){
  const box=$('#messages');if(!box)return;
- const tail=(S.session?.messages||[]).slice(-80);
+ const anchor=smCaptureAnchor();
+ const stick=S.autoTop!==false;
+ const tail=smVisibleMessages();
  box.innerHTML=tail.map(m=>bubbleHTML(m)).join('');
- box.scrollTop=box.scrollHeight;
+ if(stick){try{box.scrollTop=0}catch{}}
+ else if(!smRestoreAnchor(anchor)){try{box.scrollTop=Number(anchor&&anchor.scroll||0)}catch{}}
+ const back=$('#backlatest');if(back)back.classList.toggle('hidden',stick);
 }
 function vsTranslateMessage(id){
  const m=(S.session?.messages||[]).find(x=>msgId(x)===id);
@@ -1564,11 +1659,11 @@ function vsTranslateMessage(id){
  if(m.zhState==='loading')return vsRefreshMessages();
  const run=()=>{
   m.zhState='loading';vsRefreshMessages();
-  fetch('/api/ai/translate',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','x-archive-token':uiToken()},
-   body:JSON.stringify({consent:true,text:String(m.text||'').slice(0,700)})})
-   .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(d.error||d.code||('HTTP '+r.status)),{code:d.code});return d})
-   .then(d=>{if(!d.zh)throw Error('翻译结果为空');m.zh=d.zh;m.zhState='ready';vsRefreshMessages()})
-   .catch(e=>{m.zhState='error';m.zhError=String(e.code==='BUDGET_EXHAUSTED'?'翻译额度已用尽':(e.message||'翻译失败'));vsRefreshMessages()});
+  smTranslateCall('zh',String(m.text||'').slice(0,700)).then(res=>{
+   if(!res.ok)throw Object.assign(Error(smErrText(res.code)),{code:res.code});
+   if(!res.text||res.passthrough||res.text===String(m.text||'').trim())throw Object.assign(Error(smErrText('EMPTY_TRANSLATION')),{code:'EMPTY_TRANSLATION'});
+   m.zh=res.text;m.zhState='ready';vsRefreshMessages();
+  }).catch(e=>{m.zhState='error';m.zhError=String(e&&e.code?smErrText(e.code):(e.message||'翻译失败'));vsRefreshMessages()});
 };
   run();
 }
@@ -1606,19 +1701,137 @@ function chatEnRun(){
  target.enDraftState='loading';target.enDraftError='';
  vsRefreshMessages();
  const backfill=fn=>{const m=chatEnMsgById(id);if(m)fn(m);vsRefreshMessages()};
- fetch('/api/ai/draft-en',{method:'POST',cache:'no-store',
-  headers:{'Content-Type':'application/json','x-archive-token':uiToken()},
-  body:JSON.stringify({consent:true,text})})
-  .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(d.error||d.code||('HTTP '+r.status)),{code:d.code});return d})
-  .then(d=>{
-   const en=String((d&&d.en)||'').trim();
-   if(!en)throw Error('英文译文为空');
-   backfill(m=>{m.enDraft=en;m.enDraftState='ready';m.enDraftError=''});
-  })
-  .catch(e=>{
-   const code=e&&e.code;
-   backfill(m=>{m.enDraftState='error';m.enDraftError=String(code==='BUDGET_EXHAUSTED'?'译英额度已用尽':((e&&e.message)||'译英失败'))});
+ smTranslateCall('en',text).then(res=>{
+  if(!res.ok)throw Object.assign(Error(smErrText(res.code)),{code:res.code});
+  const en=String(res.text||'').trim();
+  if(!en||res.passthrough||en===text)throw Object.assign(Error(smErrText('EMPTY_TRANSLATION')),{code:'EMPTY_TRANSLATION'});
+  backfill(m=>{m.enDraft=en;m.enDraftState='ready';m.enDraftError=''});
+ }).catch(e=>{
+  backfill(m=>{m.enDraftState='error';m.enDraftError=String(e&&e.code?smErrText(e.code):((e&&e.message)||'译英失败'))});
  });
+}
+/* ===== 现场连续双译核心（P0-2） =====
+ * 边界：
+ * - 只对「真实腾讯 final」生效；关闭、临时结果、mock、重放一律 0 付费请求；
+ * - 中文 → /api/ai/draft-en 取 en；英文 → /api/ai/translate 取 zh；中英混合默认中文→英文，可手动改向；
+ * - 按稳定消息 ID 去重、限并发 2、回填原气泡；空译文/原文透传/鉴权失败/超时一律可见可重试；
+ * - 不依赖 spk 标签认定本人（spk 不是身份），不复用会停录的 n08VoiceSubmit。
+ */
+const SM_LATIN_RE=/[A-Za-z]/;
+function smDualEnabled(){const d=S.v152.dual;return !!(d&&d.on&&d.consent)}
+function smDualDir(text){
+ const zh=SM_ZH_RE.test(String(text||'')),en=SM_LATIN_RE.test(String(text||''));
+ if(zh&&en)return 'mixed';if(zh)return 'en';if(en)return 'zh';return '';
+}
+function smErrText(code){
+ const k=String(code||'');
+ if(k==='EMPTY_TRANSLATION')return '未得到译文（空结果或原文透传）；可点重试';
+ if(k==='BUDGET_EXHAUSTED')return '翻译额度已用尽；可点重试或关闭现场翻译';
+ if(k==='TOKEN_REQUIRED'||k==='UNAUTHORIZED')return '翻译鉴权失败：未配对或令牌未就绪；可点重试';
+ if(k==='FORBIDDEN'||k==='HTTP_403')return '翻译被拒绝（403）；可点重试';
+ if(k==='AI_BUSY'||k==='HTTP_429')return '翻译排队中；可点重试';
+ if(k==='TIMEOUT')return '翻译超时（8 秒内没回）；可点重试';
+ if(k==='NETWORK'||k==='HTTP_502'||k==='HTTP_503')return '翻译服务不可达；可点重试';
+ return '翻译失败'+(k?'（'+k+'）':'')+'；可点重试';
+}
+/* 统一的双向调用入口：两个方向返回字段不同，这里归一成 {ok,text,passthrough,code} */
+function smTranslateCall(dir,text){
+ const url=dir==='en'?'/api/ai/draft-en':'/api/ai/translate';
+ const body={consent:true,text};
+ if(dir!=='en')body.targetLang='zh';
+ // 超时：请求不能无限悬挂（否则气泡永远停在「翻译中」、也无法重试）。
+ const limit=Math.max(500,Number(S.v152.dual.timeoutMs||8000));
+ const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+ let timer=null;
+ let timedOut=false;
+ const timeout=new Promise((_,rej)=>{
+  timer=setTimeout(()=>{timedOut=true;try{ctrl&&ctrl.abort()}catch{};rej(Object.assign(new Error('timeout'),{code:'TIMEOUT'}))},limit);
+ });
+ const call=fetch(url,{method:'POST',cache:'no-store',signal:ctrl?ctrl.signal:undefined,
+  headers:{'Content-Type':'application/json','x-archive-token':uiToken()},
+  body:JSON.stringify(body)})
+  .then(async r=>{
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok)return {ok:false,code:(d&&d.code)||('HTTP_'+r.status)};
+   const out=dir==='en'?(d&&d.en):(d&&d.zh);
+   return {ok:true,text:String(out||''),passthrough:String(d&&d.mode||'')==='passthrough',code:d&&d.code};
+  });
+ return Promise.race([call,timeout])
+  .catch(e=>({ok:false,code:timedOut?'TIMEOUT':((e&&e.code)||'NETWORK')}))
+  .finally(()=>{if(timer)clearTimeout(timer)});
+}
+function smDualMaybeTranslate(msg,event,source){
+ if(!smDualEnabled())return false;
+ if(!msg)return false;
+ if(!msg.id)msgId(msg);
+ if(source!=='tencent')return false;
+ if(event&&(event.mock===true||event.replay===true||event.replayed===true))return false;
+ if(S.asrState==='mock')return false;
+ if(S.v152.paused)return false;
+ const dir=smDualDir(msg.text);
+ if(!dir)return false;
+ const d=S.v152.dual;
+ if(d.done.has(msg.id)||d.queue.indexOf(msg.id)>=0)return false;
+ if(msg.dualState==='loading'||String(msg.dualEn||msg.dualZh||'').trim())return false;
+ msg.dualDir=dir==='mixed'?'en':dir;
+ d.queue.push(msg.id);smDualPump();
+ return true;
+}
+function smDualPump(){
+ const d=S.v152.dual;
+ while(d.inflight<d.max&&d.queue.length){smDualRun(d.queue.shift())}
+}
+function smDualRun(id){
+ const d=S.v152.dual,m=chatEnMsgById(id);
+ if(!m)return;d.done.add(id);d.inflight++;
+ const dir=m.dualDir||'en',text=String(m.text||'').trim().slice(0,700);
+ m.dualState='loading';m.dualError='';smDualRepaint();
+ const finish=()=>{d.inflight=Math.max(0,d.inflight-1);smDualPump()};
+ const fail=code=>{
+  const m2=chatEnMsgById(id)||m;
+  m2.dualState='error';m2.dualError=smErrText(code);d.fail++;finish();smDualRepaint();
+ };
+ let running;
+ try{running=smTranslateCall(dir,text)}catch(e){fail('NETWORK');return}
+ running.then(res=>{
+  if(!res||!res.ok){fail(res&&res.code);return}
+  const out=String(res.text||'').trim();
+  if(!out||out===text||res.passthrough){fail('EMPTY_TRANSLATION');return}
+  const m2=chatEnMsgById(id)||m;
+  if(dir==='en'){m2.dualEn=out;m2.enDraft=out;m2.enDraftState='ready';m2.enDraftError=''}
+  else{m2.dualZh=out;m2.zh=out;m2.zhState='ready';m2.zhError=''}
+  m2.dualState='ready';d.ticks++;finish();smDualRepaint();
+ }).catch(e=>fail(e&&e.code));
+}
+function smDualFlip(id){
+ const m=chatEnMsgById(id);if(!m)return;
+ m.dualDir=m.dualDir==='en'?'zh':'en';
+ m.dualEn='';m.dualZh='';m.dualState='';m.dualError='';
+ if(m.dualDir==='en'){m.zh='';m.zhState=''}else{m.enDraft='';m.enDraftState=''}
+ S.v152.dual.done.delete(id);smDualRun(id);
+}
+function smDualRetry(id){
+ const m=chatEnMsgById(id);if(!m)return;
+ m.dualState='';m.dualError='';S.v152.dual.done.delete(id);smDualRun(id);
+}
+function smDualRepaint(){if(S.tab==='chat'&&S.v152.view!=='origin')vsRefreshMessages()}
+function smDualSetOn(on){
+ const d=S.v152.dual;
+ if(on&&!d.consent){S.v152.dualSheet=true;if(S.tab==='chat')render();return}
+ d.on=!!on;SAV.dualTranslate=!!on;persist();
+ if(S.tab==='chat')render();
+ tip(on?'现场翻译已开启：逐句中英互译，按次计费':'现场翻译已关闭');
+}
+function smDualConsentAccept(){
+ const d=S.v152.dual;d.consent=true;d.on=true;SAV.dualTranslate=true;persist();
+ try{sessionStorage.setItem('sm.dualConsent',JSON.stringify({ok:1,at:Date.now(),ttl:Date.now()+12*60*60*1000}))}catch{}
+ S.v152.dualSheet=false;if(S.tab==='chat')render();
+ tip('已开启现场翻译：仅对真实识别结果逐句调用');
+}
+function smDualStatusText(){
+ const d=S.v152.dual;
+ if(!d||!d.on)return '';
+ return '现场翻译：开 · 已译 '+d.ticks+' 条'+(d.fail?' · '+d.fail+' 条失败':'');
 }
 /* 气泡右侧「译英」：先选中该条（复用 chatEnPick 的选句逻辑），再走统一的 chatEnRun 请求路径 */
 function chatEnBubble(id){
@@ -1999,6 +2212,8 @@ function handleLiveAsrEvent(event){
   S.recs=automaticCards();
   // 只追加气泡 + 更新建议卡，不整页重绘：字幕刷新时右侧卡片不跳动、输入框不丢焦点。
   if(S.tab==='chat'){appendBubble(msg);showRecs()}
+  // P0-2：用户显式开启现场翻译后，按语种逐句双向翻译；关闭/临时/mock/重放不计费。
+  smDualMaybeTranslate(msg,event,source);
   // Only verified final Tencent subtitles can automatically trigger a paid cloud request.
   // No paid AI calls for mock ASR or interim, and a 2.5s anti-spend throttle.
   if(source==='tencent'&&S.aiState!=='loading'){
@@ -2233,6 +2448,7 @@ function requestRealAI(){
  }).then(answer=>{
    if(seq!==S.aiSeq||S.session!==session)return;
    if(answer.mode!=='real-ai'||!answer.reply)throw Error('未返回真实 AI 结果');
+   try{smSuggFin()}catch{}
    S.ai=answer;S.aiState='ready';S.aiError='';
    S.recs=(answer.references||[]).map(ref=>{
      const kind=ref.kind,id=String(ref.id);
@@ -2243,6 +2459,7 @@ function requestRealAI(){
    if(S.tab==='chat')render();
  }).catch(err=>{
    if(seq!==S.aiSeq||S.session!==session)return;
+   try{smSuggFin()}catch{}
    S.ai=null;S.aiState='error';S.aiError=String(err.message||'模型连接失败').slice(0,180);if(S.tab==='chat')render();
  });
 }
@@ -2321,22 +2538,68 @@ function vsGroups(sugg){
  }
  return out;
 }
+/* 接话建议：默认「手动刷新」。新建议只亮角标，绝不自动替换内容、不改变滚动位置。 */
+function smSuggState(){
+ if(!S.sugg2)S.sugg2={sig:'',pendingSig:'',pendingCount:0,loading:false,error:'',wantApply:false};
+ return S.sugg2;
+}
+function smSuggPaint(){
+ const st=smSuggState(),btn=$('#suggRefresh'),badge=$('#suggBadge'),note=$('#suggStaleNote');
+ if(btn){
+  btn.disabled=!!st.loading;
+  btn.classList.toggle('busy',!!st.loading);
+  btn.textContent=st.loading?'刷新中…':(st.error?'重试':'↻ 更新');
+  if(!st.loading&&!st.error&&!st.pendingSig)btn.textContent='↻ 换一批';
+ }
+ if(badge){
+  const n=Number(st.pendingCount||0);
+  badge.classList.toggle('hidden',!(st.pendingSig&&n>0));
+  badge.textContent=n+' 条新';
+ }
+ if(note){
+  if(st.loading){note.classList.add('hidden')}
+  else if(st.error){note.classList.remove('hidden');note.textContent='刷新失败：'+st.error+' · 点「重试」再试一次'}
+  else if(st.pendingSig&&st.pendingCount>0){note.classList.remove('hidden');note.textContent='有 '+st.pendingCount+' 条新建议，点「更新」替换 · 当前内容不会自己变'}
+  else note.classList.add('hidden');
+ }
+}
+function smSuggFin(){
+ const st=smSuggState();
+ if(!st.awaitAI)return;
+ st.awaitAI=false;st.loading=false;st.wantApply=true;smSuggPaint();
+}
+function smSuggRefresh(){
+ const st=smSuggState();
+ if(st.loading)return;
+ st.loading=true;st.error='';st.awaitAI=true;st.wantApply=true;smSuggPaint();
+ const settle=(err)=>{st.loading=false;if(err)st.error=err;smSuggPaint()};
+ try{
+  showRecs(true);
+  const hasFetch=(typeof window!=='undefined'&&typeof window.fetch==='function')||typeof fetch==='function';
+  if(typeof requestRealAI==='function'&&HTTP_UI&&hasFetch&&S.aiState!=='loading')requestRealAI();
+ }catch(e){settle(String(e&&e.message||'失败'))}
+ setTimeout(()=>{if(st.loading)settle('超时（8 秒没回）')},8000);
+}
 function showRecs(force){
  const sugg=suggestionsNow();
  const groups=vsGroups(sugg);
  const sig=JSON.stringify({name:sugg.name,ai:sugg.ai,groups:groups.map(g=>({key:g.key,items:g.items.map(i=>i.en)}))});
+ const st=smSuggState();
  const host=$('#coachresults');
  if(host){
-  const stale=host.dataset.sig&&host.dataset.sig!==sig;
-  if(S.suggFreeze&&stale){
-   S.suggStale=sig;
-   const badge=$('#suggNewBadge');if(badge){badge.classList.remove('hidden');badge.textContent='有新的接话建议 · 点击更新'}
-  }else if(force||host.dataset.sig!==sig||!host.innerHTML.trim()){
-   host.dataset.sig=sig;S.suggStale='';
-   const badge=$('#suggNewBadge');if(badge)badge.classList.add('hidden');
+  const cur=host.dataset.sig||'';
+  if(st.wantApply){st.wantApply=false;force=true}
+  if(force||!cur){
+   host.dataset.sig=sig;st.sig=sig;st.pendingSig='';st.pendingCount=0;st.error='';
    host.innerHTML=!S.session?.messages.length?('<div class="stateempty">'+esc(t('chat.coachEmpty'))+'</div>'):
     groups.map(g=>`<section class="sgroup" data-sgroup="${g.key}">${g.items.map((it,i)=>suggCard(g.key,i,it,sugg.name,i===0?g.label:'')).join('')}</section>`).join('');
+   try{host.scrollTop=0}catch{}
+   if(!st.awaitAI)st.loading=false;
+  }else if(cur!==sig){
+   st.pendingSig=sig;
+   st.pendingCount=groups.reduce((n,g)=>n+g.items.length,0);
   }
+  smSuggPaint();
  }
  const refs=[...S.recs];
  try{
@@ -3144,7 +3407,7 @@ document.addEventListener('change',function(e){
   n08Save();
 });
 
-function render(){let view=S.tab==='topics'?topics():S.tab==='software'?software():S.tab==='hainan'?hainan():S.tab==='expr'?expr():S.tab==='self'?self():S.tab==='people'?people():chat();$('#content').innerHTML=view;renderTopActions();smFillChat(!!(S.tab==='chat'&&document.querySelector('.chatv15.v152')));if(S.tab==='chat'){refreshLiveFacts();showRecs();layoutCoach();smApplyImmersive();const box=document.getElementById('messages');if(box&&S.autoTop!==false)box.scrollTop=box.scrollHeight;return}updateResults();if(S.tab==='self')renderFavList();smApplyImmersive();try{smCardSyncList()}catch{}}
+function render(){const chatAnchor=(S.tab==='chat'&&S.autoTop===false)?smCaptureAnchor():null;let view=S.tab==='topics'?topics():S.tab==='software'?software():S.tab==='hainan'?hainan():S.tab==='expr'?expr():S.tab==='self'?self():S.tab==='people'?people():chat();$('#content').innerHTML=view;renderTopActions();smFillChat(!!(S.tab==='chat'&&document.querySelector('.chatv15.v152')));if(S.tab==='chat'){refreshLiveFacts();showRecs();layoutCoach();smApplyImmersive();const box=document.getElementById('messages');if(box){if(S.autoTop!==false)box.scrollTop=0;else if(chatAnchor)smRestoreAnchor(chatAnchor);}return}updateResults();if(S.tab==='self')renderFavList();smApplyImmersive();try{smCardSyncList()}catch{}}
 /* 2026-11-14：聊天页让整屏参与布局（对话 3 : 接话 2），不再用 100dvh-200px 写死预留 */
 function smFillChat(on){try{document.body.classList.toggle('sm-fillchat',!!on)}catch{}}
 function updateResults(){let q=S.q.trim().toLowerCase(),res=[],count='';if(S.tab==='software'||(S.tab==='topics'&&S.topic==='works')){res=D.apps.filter(a=>a.cat===S.group&&[a.id,a.name,a.cn,a.en].join(' ').toLowerCase().includes(q));$('#results').innerHTML=res.map(appCard).join('')||('<div class="stateempty">'+esc(t('soft.empty'))+'</div>');count=tf('soft.count',{n:res.length},res.length);}if(S.tab==='hainan'){res=D.places.filter(x=>(S.cat==='全部'||x.category===S.cat)&&[x.cnName,x.enName,x.category,x.cn,x.en].join(' ').toLowerCase().includes(q));$('#results').innerHTML=res.map(placeCard).join('')||('<div class="stateempty">'+esc(t('hainan.empty'))+'</div>');count=tf('hainan.count',{n:res.length,total:D.places.length});}if(S.tab==='self'){res=SAV.stories.filter(x=>(S.storyTag==='全部'||storyTags(x).includes(S.storyTag))&&[x.title,x.cn,x.en,storyTags(x).join(' ')].join(' ').toLowerCase().includes(q));$('#results').innerHTML='<div class="cards">'+res.map(storyCard).join('')+'</div>';count=tf('self.count',{n:res.length},res.length);}if(S.tab==='people'){count=renderPeopleResults(q);}if(S.tab!=='people'&&S.tab!=='self'&&S.tab!=='hainan'&&S.tab!=='software'&&S.tab!=='topics')return;if((S.tab==='software'||S.tab==='hainan'||(S.tab==='topics'&&S.topic==='works'))&&$('#results')){$('#results').className='cards'}if($('#count'))$('#count').textContent=count;try{window.__smCards&&window.__smCards.syncList((S.tab==='software'||S.tab==='topics')?'app':S.tab==='hainan'?'place':S.tab==='self'?'story':'')}catch{}}
@@ -3436,7 +3699,7 @@ document.addEventListener('click',e=>{
  if(coached){const ap=aiReplyParts(S.aiState==='ready'?S.ai:null);let pl=S.aiState==='ready'&&S.ai?{respond:ap.respond,ask:ap.ask,share:ap.share}:coachPlan(),key=coached.dataset.coach;
    if(pl)return copy(key==='respond'?pl.respond:key==='share'?pl.share:pl.ask[Number(key.split('-')[1])]);
  }
- let open=e.target.closest('[data-open]');if(open)return openDetail(open.dataset.open,open.dataset.id);let copyBtn=e.target.closest('[data-copy]');if(copyBtn){let x=source(copyBtn.dataset.copy,copyBtn.dataset.id);if(x)copy(x.en);return}let pinBtn=e.target.closest('[data-pin]');if(pinBtn)return pin(pinBtn.dataset.pin,pinBtn.dataset.id);let sel=e.target.closest('[data-selectperson]');if(sel){S.person=sel.dataset.selectperson;try{sessionStorage.setItem('sm-person',S.person)}catch{};closeDrawer();setTab('chat');return}let edt=e.target.closest('[data-editstory]');if(edt)return editStory(edt.dataset.editstory);let dow=e.target.closest('[data-download]');if(dow){let s=SAV.sessions.find(x=>x.id===dow.dataset.download);if(s)download('SocialMate-Conversation.md',s.review);return}let a=e.target.closest('[data-act]');if(a){switch(a.dataset.act){case 'resetDisplay':SAV.display={font:'normal',english:'normal',density:'comfortable'};persist();applyDisplay();openSettings();return;case 'connect-asr':return connectLiveASR();case 'disconnect-asr':return disconnectLiveASR();case 'start-recording':return startRecording();case 'swapspeakers':return window.smSwapSpeakers&&window.smSwapSpeakers();case 'refresh-sugg':S.suggFreeze=false;showRecs(true);return;case 'backchat':closeDrawer();return setTab('chat');case 'addstory':return editStory();case 'card-new':return window.__smCards&&window.__smCards.new(a.dataset.kind);case 'card-edit':return window.__smCards&&window.__smCards.open(a.dataset.kind,a.dataset.id);case 'card-save':return window.__smCards&&window.__smCards.save(a.dataset.kind,a.dataset.id||'');case 'card-del':return window.__smCards&&window.__smCards.del(a.dataset.kind,a.dataset.id);case 'card-del-ok':return window.__smCards&&window.__smCards.delOk(a.dataset.kind,a.dataset.id);case 'card-restore':return window.__smCards&&window.__smCards.restore(a.dataset.kind,a.dataset.id);case 'card-trash':return window.__smCards&&window.__smCards.trash(a.dataset.kind);case 'card-cover':return window.__smCards&&window.__smCards.cover(a.dataset.kind,a.dataset.id,a.dataset.media);case 'card-mediadel':return window.__smCards&&window.__smCards.mediaDel(a.dataset.kind,a.dataset.id,a.dataset.media);case 'card-ai':return window.__smCards&&window.__smCards.ai(a.dataset.kind,a.dataset.id||'');case 'card-share-zh':return window.__smCards&&window.__smCards.share(a.dataset.kind,a.dataset.id,'zh');case 'card-share-en':return window.__smCards&&window.__smCards.share(a.dataset.kind,a.dataset.id,'en');case 'card-share-img':return window.__smCards&&window.__smCards.share(a.dataset.kind,a.dataset.id,'img');case 'cards-retry':return window.__smCards&&window.__smCards.retry(a.dataset.kind);case 'addperson':return addPerson();case 'send':return addMessage($('#msg')?.value||'',$('#who')?.value||'friend');case 'review':return review();case 'discard':if(confirm(t('msg.discard'))){disconnectLiveASR();S.aiSeq++;S.ai=null;S.aiState='demo';S.session=null;S.recs=[];render()}return;case 'refsearch':S.recs=cardsFor($('#refq').value);return showRecs();case 'clearref':S.recs=automaticCards();return showRecs();case 'copyask':return copy(question());}}let m=e.target.closest('[data-action]');if(!m)return;switch(m.dataset.action){case 'close':closeModal();break;case 'save':if(!$('#confirm').checked)return tip(t('msg.confirmFirst'));{let p=SAV.people.find(x=>x.id===S.person),ss=S.session;ss.review=$('#reviewText').value;ss.personName=p?.name||'未关联人物';ss.personId=p?.id||'';let notes=$('#factText').value.trim();if(notes&&p){p.notes??=[];p.notes.push({date:ss.date,text:notes})}SAV.sessions.push(ss);persist();disconnectLiveASR();S.session=null;S.recs=[];closeModal();setTab('people');tip(t('msg.savedBrowser'))}break;case 'savestory':{let title=$('#storyTitle').value.trim(),cn=$('#storyCn').value.trim(),en=$('#storyEn').value.trim();if(!title||!cn||!en)return tip(t('msg.needBothLangs'));let s=SAV.stories.find(x=>x.id===m.dataset.id);let cat=($('#storyCategory')?.value||'生活').trim().slice(0,28)||'生活';let tags=($('#storyTags')?.value||'').split(/[,，、]/).map(v=>v.trim().slice(0,24)).filter(Boolean).slice(0,10);if(s)Object.assign(s,{title,cn,en,cat,tags});else SAV.stories.push({id:String(Date.now()),title,cn,en,cat,tags});S.storyTag='全部';S.q='';persist();closeModal();closeDrawer();render();tip(t('msg.savedTopic'));}break;case 'saveperson':{let name=$('#personName').value.trim();if(!name)return tip(t('msg.needName'));SAV.people.push({id:String(Date.now()),name,about:$('#personNote').value.trim(),notes:[]});persist();closeModal();render();tip(t('msg.personSaved'));}break;}});
+ let open=e.target.closest('[data-open]');if(open)return openDetail(open.dataset.open,open.dataset.id);let copyBtn=e.target.closest('[data-copy]');if(copyBtn){let x=source(copyBtn.dataset.copy,copyBtn.dataset.id);if(x)copy(x.en);return}let pinBtn=e.target.closest('[data-pin]');if(pinBtn)return pin(pinBtn.dataset.pin,pinBtn.dataset.id);let sel=e.target.closest('[data-selectperson]');if(sel){S.person=sel.dataset.selectperson;try{sessionStorage.setItem('sm-person',S.person)}catch{};closeDrawer();setTab('chat');return}let edt=e.target.closest('[data-editstory]');if(edt)return editStory(edt.dataset.editstory);let dow=e.target.closest('[data-download]');if(dow){let s=SAV.sessions.find(x=>x.id===dow.dataset.download);if(s)download('SocialMate-Conversation.md',s.review);return}let a=e.target.closest('[data-act]');if(a){switch(a.dataset.act){case 'resetDisplay':SAV.display={font:'normal',english:'normal',density:'comfortable'};persist();applyDisplay();openSettings();return;case 'connect-asr':return connectLiveASR();case 'disconnect-asr':return disconnectLiveASR();case 'start-recording':return startRecording();case 'swapspeakers':return window.smSwapSpeakers&&window.smSwapSpeakers();case 'refresh-sugg':return smSuggRefresh();case 'backchat':closeDrawer();return setTab('chat');case 'addstory':return editStory();case 'card-new':return window.__smCards&&window.__smCards.new(a.dataset.kind);case 'card-edit':return window.__smCards&&window.__smCards.open(a.dataset.kind,a.dataset.id);case 'card-save':return window.__smCards&&window.__smCards.save(a.dataset.kind,a.dataset.id||'');case 'card-del':return window.__smCards&&window.__smCards.del(a.dataset.kind,a.dataset.id);case 'card-del-ok':return window.__smCards&&window.__smCards.delOk(a.dataset.kind,a.dataset.id);case 'card-restore':return window.__smCards&&window.__smCards.restore(a.dataset.kind,a.dataset.id);case 'card-trash':return window.__smCards&&window.__smCards.trash(a.dataset.kind);case 'card-cover':return window.__smCards&&window.__smCards.cover(a.dataset.kind,a.dataset.id,a.dataset.media);case 'card-mediadel':return window.__smCards&&window.__smCards.mediaDel(a.dataset.kind,a.dataset.id,a.dataset.media);case 'card-ai':return window.__smCards&&window.__smCards.ai(a.dataset.kind,a.dataset.id||'');case 'card-share-zh':return window.__smCards&&window.__smCards.share(a.dataset.kind,a.dataset.id,'zh');case 'card-share-en':return window.__smCards&&window.__smCards.share(a.dataset.kind,a.dataset.id,'en');case 'card-share-img':return window.__smCards&&window.__smCards.share(a.dataset.kind,a.dataset.id,'img');case 'cards-retry':return window.__smCards&&window.__smCards.retry(a.dataset.kind);case 'addperson':return addPerson();case 'send':return addMessage($('#msg')?.value||'',$('#who')?.value||'friend');case 'review':return review();case 'discard':if(confirm(t('msg.discard'))){disconnectLiveASR();S.aiSeq++;S.ai=null;S.aiState='demo';S.session=null;S.recs=[];render()}return;case 'refsearch':S.recs=cardsFor($('#refq').value);return showRecs();case 'clearref':S.recs=automaticCards();return showRecs();case 'copyask':return copy(question());}}let m=e.target.closest('[data-action]');if(!m)return;switch(m.dataset.action){case 'close':closeModal();break;case 'save':if(!$('#confirm').checked)return tip(t('msg.confirmFirst'));{let p=SAV.people.find(x=>x.id===S.person),ss=S.session;ss.review=$('#reviewText').value;ss.personName=p?.name||'未关联人物';ss.personId=p?.id||'';let notes=$('#factText').value.trim();if(notes&&p){p.notes??=[];p.notes.push({date:ss.date,text:notes})}SAV.sessions.push(ss);persist();disconnectLiveASR();S.session=null;S.recs=[];closeModal();setTab('people');tip(t('msg.savedBrowser'))}break;case 'savestory':{let title=$('#storyTitle').value.trim(),cn=$('#storyCn').value.trim(),en=$('#storyEn').value.trim();if(!title||!cn||!en)return tip(t('msg.needBothLangs'));let s=SAV.stories.find(x=>x.id===m.dataset.id);let cat=($('#storyCategory')?.value||'生活').trim().slice(0,28)||'生活';let tags=($('#storyTags')?.value||'').split(/[,，、]/).map(v=>v.trim().slice(0,24)).filter(Boolean).slice(0,10);if(s)Object.assign(s,{title,cn,en,cat,tags});else SAV.stories.push({id:String(Date.now()),title,cn,en,cat,tags});S.storyTag='全部';S.q='';persist();closeModal();closeDrawer();render();tip(t('msg.savedTopic'));}break;case 'saveperson':{let name=$('#personName').value.trim();if(!name)return tip(t('msg.needName'));SAV.people.push({id:String(Date.now()),name,about:$('#personNote').value.trim(),notes:[]});persist();closeModal();render();tip(t('msg.personSaved'));}break;}});
 document.addEventListener('input',e=>{if(smNewInput(e))return;if(e.target.id==='search'){S.q=e.target.value;updateResults()}});
 /* ===================== V1.3 · 私有在线人物 / 收藏 / 朗读 / 保存桥 =====================
  * 边界：令牌只放请求头，存在 sessionStorage（本次会话有效，关闭即失效）；
@@ -3930,16 +4193,29 @@ function bubbleHTML(m){
  const trBtn=zhText
   ?`<button type="button" class="v152tr" data-v152en="${esc(id)}"${enBusy||enDone?' disabled aria-disabled="true"':''}>${enBusy?'译英中…':'译英'}</button>`
   :hasLatin?`<button type="button" class="v152tr" data-v152tr="${esc(id)}" aria-expanded="${open}">${open?'收起':'翻译'}</button>`:'';
- /* 只有真的有译文/状态文案时才输出 v152zh，中文句不再渲染空块 */
- const zhHTML=(!zhText&&open&&zh)?`<p class="v152zh">${esc(zh)}</p>`:'';
- const draftHTML=draft?`<p class="v152endraft" lang="en">${esc(draft)}</p>`
-  :m.enDraftState==='loading'?`<p class="v152endraft loading">译英中…</p>`
-  :m.enDraftState==='error'?`<p class="v152endraft err">${esc(m.enDraftError||'译英失败；可再点一次重试。')}</p>`:'';
+ /* 只有真的有译文/状态文案时才输出 v152zh，中文句不再渲染空块；现场双译有独立块，避免重复 */
+ const zhHTML=(!zhText&&open&&zh&&!m.dualState)?`<p class="v152zh">${esc(zh)}</p>`:'';
+ const draftHTML=(draft&&!m.dualState)?`<p class="v152endraft" lang="en">${esc(draft)}</p>`
+  :(m.enDraftState==='loading'&&!m.dualState)?`<p class="v152endraft loading">译英中…</p>`
+  :(m.enDraftState==='error'&&!m.dualState)?`<p class="v152endraft err">${esc(m.enDraftError||'译英失败；可再点一次重试。')}</p>`:'';
+ /* P0-2 现场双译块：只渲染已有状态，渲染本身不发请求 */
+ const dualBusy=m.dualState==='loading';
+ const dualOut=String(m.dualEn||m.dualZh||'').trim();
+ const dualErr=m.dualState==='error'?String(m.dualError||'现场翻译失败；可点重试'):'';
+ const dualDirLabel=m.dualDir==='zh'?'英→中':'中→英';
+ const dualHTML=(dualBusy||dualOut||dualErr)?`<div class="v152dual">
+   <span class="v152dualtag">现场译 ${esc(dualDirLabel)}</span>
+   ${dualBusy?'<p class="v152endraft loading">翻译中…</p>'
+    :dualErr?`<p class="v152endraft err">${esc(dualErr)}</p><button type="button" class="v152tr" data-dualretry="${esc(id)}">重试</button>`
+    :`<p class="v152endraft" lang="${m.dualDir==='zh'?'zh':'en'}">${esc(dualOut)}</p>`}
+   <button type="button" class="v152tr" data-dualflip="${esc(id)}">改用${esc(m.dualDir==='zh'?'中→英':'英→中')}</button>
+  </div>`:'';
  return `<div class="v152bubble ${isMe?'mine':''}${pick?' pick':''}" data-mid="${esc(id)}"${zhText?` data-v152pick="${esc(id)}"`:''}>
   ${pick?'<span class="v152picktag">译英目标</span>':''}
   <div class="v152line"><span class="v152who">${esc(label)}</span><p class="v152en" lang="en" data-term-src>${esc(m.text)}</p>${trBtn}</div>
   ${zhHTML}
   ${draftHTML}
+  ${dualHTML}
  </div>`;
 }
 function msgId(m){if(!m.id){m.id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}return m.id}
@@ -4047,14 +4323,19 @@ function appendBubble(m){
  const box=$('#messages');
  if(!box||typeof box.insertAdjacentHTML!=='function')return render();
  if(typeof box.querySelector==='function'&&box.querySelector('.stateempty'))box.innerHTML='';
- box.insertAdjacentHTML('beforeend',bubbleHTML(m));
- while(box.children.length>80)box.removeChild(box.firstElementChild);
+ const stick=S.autoTop!==false;
+ const anchor=stick?null:smCaptureAnchor();
+ box.insertAdjacentHTML('afterbegin',bubbleHTML(m));
+ const win=Math.max(80,Number(S.v152.msgWindow||80)||80);
+ const bubbles=box.querySelectorAll('[data-mid]');
+ for(let i=bubbles.length-1;i>=win;i--)box.removeChild(bubbles[i]);
  const history=$('#msgHistory');
  if(history)history.insertAdjacentHTML('beforeend',bubbleHTML(m));
  const summary=document.querySelector('.historybox summary');
  if(summary&&S.session)summary.textContent='展开历史（'+S.session.messages.length+' 句）';
- if(S.autoTop!==false){try{box.scrollTop=box.scrollHeight}catch{}}
- const back=$('#backlatest');if(back)back.classList.toggle('hidden',S.autoTop!==false);
+ if(stick){try{box.scrollTop=0}catch{}}
+ else if(!smRestoreAnchor(anchor)){try{box.scrollTop=Number(anchor&&anchor.scroll||0)}catch{}}
+ const back=$('#backlatest');if(back)back.classList.toggle('hidden',stick);
  const interim=$('#asrInterim');if(interim)interim.textContent='';
 }
 /* —— 事件分流：新属性在这里处理，其余交回原有监听器 —— */
@@ -4072,6 +4353,10 @@ function smNewClick(e){
  if((n=t.closest('[data-term-src]'))){if(termPick(n,e))return true;const pick=t.closest('[data-v152pick]');if(pick)chatEnPick(pick.dataset.v152pick);return true}
  if(smDemoClick(e))return true;
  if((n=t.closest('[data-v152en]'))){chatEnBubble(n.dataset.v152en);return true}
+ if((n=t.closest('[data-act="older"]'))){const a=smCaptureAnchor();S.v152.msgWindow=Math.max(80,Number(S.v152.msgWindow||80)||80)+80;render();smRestoreAnchor(a);return true}
+ if((n=t.closest('[data-act="sync-now"]'))){try{const b=window.SocialMateAndroid;if(b&&typeof b.syncNow==='function')b.syncNow()}catch{};tip('已请求同步');return true}
+ if((n=t.closest('[data-dualflip]'))){smDualFlip(n.dataset.dualflip);return true}
+ if((n=t.closest('[data-dualretry]'))){smDualRetry(n.dataset.dualretry);return true}
  if((n=t.closest('[data-v152tr]'))){vsTranslateMessage(n.dataset.v152tr);return true}
  if((n=t.closest('[data-v152pick]'))){if(chatEnPick(n.dataset.v152pick))return true}
  if((n=t.closest('[data-v152zh]'))){vsToggleZh(n.dataset.v152zh);return true}
@@ -4082,6 +4367,9 @@ function smNewClick(e){
   if(a==='menu'){S.v152.menu=!S.v152.menu;render();return true}
   if(a==='menu-close'){S.v152.menu=false;render();return true}
   if(a==='swap'){S.v152.menu=false;render();window.smSwapSpeakers&&window.smSwapSpeakers();return true}
+  if(a==='dual'){S.v152.menu=false;smDualSetOn(!(S.v152.dual&&S.v152.dual.on));return true}
+  if(a==='dual-consent'){smDualConsentAccept();return true}
+  if(a==='dual-cancel'){S.v152.dualSheet=false;if(S.tab==='chat')render();return true}
   if(a==='diag'){S.v152.menu=false;render();openSettings();return true}
   if(a==='exit'){window.smExitImmersive();return true}
   if(a==='stop'){vsStopRecording();return true}
@@ -6726,17 +7014,20 @@ document.addEventListener('click',e=>{
   }
 },true);
 window.addEventListener('pagehide',()=>smqCancel('离开页面',true));
-document.addEventListener('pointerdown',(e)=>{if(e.target.closest&&e.target.closest('#suggestionArea'))S.suggFreeze=true;},true);
-document.addEventListener('wheel',(e)=>{if(e.target.closest&&e.target.closest('#suggestionArea'))S.suggFreeze=true;},true);
+/* 接话建议改为手动刷新：不再在触摸/滚动建议区时设置 suggFreeze */
 document.addEventListener('scroll',(e)=>{
  const box=e.target;
  if(!box||box.id!=='messages')return;
- if(box.scrollTop>40){S.autoTop=false;const b=$('#backlatest');if(b)b.classList.remove('hidden');}
- else{S.autoTop=true;const b=$('#backlatest');if(b)b.classList.add('hidden');}
+ /* 统一上新下旧：距顶部 ≤40px 才算「跟随最新」，下翻看历史时保留阅读位置 */
+ const follow=smTopGap(box)<=40;
+ S.autoTop=follow;
+ const b=$('#backlatest');if(b)b.classList.toggle('hidden',follow);
 },true);
 document.addEventListener('click',(e)=>{
- const btn=e.target.closest&&e.target.closest('#backlatest');
- if(!btn)return;S.autoTop=true;const box=$('#messages');if(box)box.scrollTop=0;btn.classList.add('hidden');
+ const btn=e.target.closest&&e.target.closest('[data-act="latest"],#backlatest');
+ if(!btn)return;S.autoTop=true;const box=$('#messages');
+ if(box&&typeof box.scrollTop==='number')box.scrollTop=0;
+ btn.classList.add('hidden');
 });
 })();
 </script><style>.historybox .historylist{height:44vh!important;min-height:220px;overflow:auto}</style><style id="a11y-font-floor">

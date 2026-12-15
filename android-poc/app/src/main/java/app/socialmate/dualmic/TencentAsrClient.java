@@ -42,6 +42,8 @@ final class TencentAsrClient extends AsrClient {
             return;
         }
         int code = msg.optInt("code", 0);
+        // P0-1：每个上游报文都记一次批次（含返回码），错误码会即时告警。
+        AsrDiag.get().upstream(0, code);
         if (code != 0) {
             emitError("ASR_UPSTREAM_" + code, "腾讯 ASR 错误 " + code + "：" + msg.optString("message", "unknown"));
             return;
@@ -89,6 +91,8 @@ final class TencentAsrClient extends AsrClient {
             handleSentence(sentences);
             return;
         }
+        // P0-1：单包多句要能区分「一条消息里 N 句」与「N 条消息」。
+        if (list.length() > 0) AsrDiag.get().upstream(list.length(), 0);
         for (int i = 0; i < list.length(); i++) {
             JSONObject sentence = list.optJSONObject(i);
             if (sentence != null) handleSentence(sentence);

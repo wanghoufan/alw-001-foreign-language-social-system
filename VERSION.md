@@ -7,9 +7,9 @@
 |---|---|
 | 应用名 | 外语社交系统（SocialMate） |
 | 包名 | app.socialmate.dualmic |
-| 版本 | 0.9.67(135) |
-| versionName | 0.9.67 |
-| versionCode | 135 |
+| 版本 | 0.9.69(137) |
+| versionName | 0.9.69 |
+| versionCode | 137 |
 | 设备 | OPPO PLG110 |
 | 渠道 | APK 侧载 |
 | 包文件 | `/Users/zzymima0000/Developer/coding/1.Active/alw-001-外语社交系统/android-poc/app/build/outputs/apk/debug/app-debug.apk` |

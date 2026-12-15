@@ -122,6 +122,8 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
     private volatile String[] roundTracks;
     /** 本轮累计已采音时长（毫秒）；暂停结算后保留，继续后的字幕时间轴接着走。 */
     private volatile long roundElapsedMs = 0L;
+    /** P1：录制时间轴单独记账，与计费（roundElapsedMs）分离；跨轮换/重连累计。 */
+    private final TimelineClock clock = new TimelineClock();
     /** 继续请求正在等待麦克风权限。 */
     private boolean pendingResume = false;
     private volatile AudioRecord recorder;
@@ -1582,6 +1584,14 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
             }
         }
 
+        /** P0-4：只读同步状态，供页面显示「未配对/预热/离线/401/403/配置缺失」。不发起任何请求。 */
+        @JavascriptInterface
+        public String syncStatus() {
+            String page = trustedPageUrl;
+            if (page == null || !isPrivatePanelUrl(Uri.parse(page))) return "";
+            try { return archive.syncStatusJson(); } catch (Exception e) { return ""; }
+        }
+
         /** 局域网同步：手机 → Mac 的 Backups 目录（不改真源）。 */
         @JavascriptInterface
         public String syncPush() {
@@ -2797,6 +2807,13 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
         setArchiveStatus(archive.describe());
         synchronized (roundLock) { roundFinalized = false; }
         roundElapsedMs = 0L;
+        // P1：本轮录制时钟从 0 开始；P0-1：用匿名指纹开一个观测会话（不含设备号/号码/URL）。
+        // P0-1：观测开关与输出在这里接上——设置项 diag_log=false 可整体关闭；只写计数与时钟。
+        boolean diagOn = config.getBoolean("diag_log", true);
+        AsrDiag.get().setSink(diagOn ? line -> android.util.Log.i("SocialMateDiag", line) : null)
+                .setEnabled(diagOn);
+        clock.startAt(SystemClock.elapsedRealtime());
+        AsrDiag.get().startRecording("round:" + tracks.length + ":" + SystemClock.elapsedRealtime() / 1000L);
         roundBaseUrl = clean;
         roundTracks = tracks;
         recState = "recording";
@@ -2936,23 +2953,28 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
         synchronized (queue) {
             while (queue.size() >= RECONNECT_BUFFER_FRAMES) queue.removeFirst();
             queue.addLast(java.util.Arrays.copyOf(frame, frame.length));
+            AsrDiag.get().queued(track, queue.size());
         }
     }
 
     private void flushBuffered(String track, AsrClient client) {
         java.util.ArrayDeque<byte[]> queue = reconnectBuffers.remove(track);
         if (queue == null || client == null) return;
+        int sent = 0;
         synchronized (queue) {
             for (byte[] frame : queue) {
                 if (!client.isAlive()) break;
                 client.sendPcm(frame);
+                sent++;
             }
         }
+        AsrDiag.get().resent(track, sent);
     }
 
     /** 300 秒边界：关闭旧会话、新建同 track 会话，事件时间轴接着上一段，不中断录音。 */
     private void rolloverClients(String baseUrl, String suffix, String token, String[] tracks) {
-        final long offset = roundElapsedMs + (SystemClock.elapsedRealtime() - sessionStartMs);
+        // P1：偏移由录制时钟累加（旧式 roundElapsedMs + 重设 sessionStartMs 会反复回到 300）。
+        final long offset = clock.rolloverAt(SystemClock.elapsedRealtime());
         List<AsrClient> old;
         synchronized (clients) {
             old = new ArrayList<>(clients);
@@ -2965,8 +2987,10 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
             try {
                 AsrClient next = openWithRetry(track, baseUrl, suffix, token);
                 next.timeOffsetMs = offset;
+                AsrDiag.get().connOpen(track);
                 synchronized (clients) { clients.add(next); }
             } catch (Exception e) {
+                AsrDiag.get().anomaly("rollover failed track=" + track);
                 android.util.Log.e("SocialMateRec", "rollover failed track=" + track + " " + e.getMessage());
             }
         }
@@ -2999,10 +3023,15 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
             int channels = rec.getChannelCount();
             String suffix = "?rate=" + rate + "&channels=" + channels;
             ArrayList<AsrClient> opened = new ArrayList<>();
+            // P1：本段起点写入录制时钟。暂停恢复时 resumeAt 跳过暂停时长；首次开录或轮换后沿用累计量。
+            final long segMono = SystemClock.elapsedRealtime();
+            if (resumed) clock.resumeAt(segMono); else if (!clock.started()) clock.startAt(segMono);
+            AsrDiag.get().route(directAsr ? "direct-cloud" : "local-gateway");
             for (String track : tracks) {
                 AsrClient client = openWithRetry(track, baseUrl, suffix, asrToken);
                 // 暂停后继续：新底层会话的时间轴接上本轮已采时长，字幕不回退。
-                client.timeOffsetMs = roundElapsedMs;
+                client.timeOffsetMs = clock.recordingAt(segMono);
+                AsrDiag.get().connOpen(track);
                 clients.add(client);
                 opened.add(client);
             }
@@ -3057,7 +3086,9 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
                         continue;
                     }
                     client.sendPcm(sendFrame);
+                    AsrDiag.get().captured(client.label(), sendFrame.length);
                 }
+                AsrDiag.get().summary(System.nanoTime() / 1000000L);
             }
         } catch (Exception e) {
             String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
@@ -3199,7 +3230,9 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
                     next = openAsrClient(track, baseWithParams, "", freshToken);
                     if (next.awaitOpen() && running) {
                         // P1-2：新会话事件时间轴接着本轮已录时长，避免页面字幕时间倒退。
-                        next.timeOffsetMs = SystemClock.elapsedRealtime() - sessionStartMs;
+                        // P1：必须带上轮换累计量（旧式 now - sessionStartMs 在轮换后会跳回接近 0）。
+                        next.timeOffsetMs = clock.reconnectAt(SystemClock.elapsedRealtime());
+                        AsrDiag.get().connOpen(track);
                         synchronized (clients) {
                             clients.remove(lost);
                             clients.add(next);
@@ -3244,6 +3277,16 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
     }
 
     private void stopStreaming(String reason) {
+        // P0-1：记录停止原因（不含任何原文）。
+        try {
+            String r = reason == null ? "" : reason;
+            AsrDiag.Stop why = r.contains("连接中断") || r.contains("lost") ? AsrDiag.Stop.WS_LOST
+                    : r.contains("重连") ? AsrDiag.Stop.RECONNECT_FAILED
+                    : r.contains("配对") || r.contains("令牌") ? AsrDiag.Stop.AUTH
+                    : r.contains("配置") ? AsrDiag.Stop.CONFIG
+                    : r.contains("退出") ? AsrDiag.Stop.APP_EXIT : AsrDiag.Stop.USER;
+            AsrDiag.get().stop(why);
+        } catch (Throwable ignored) {}
         // 本轮结束即复位内联标记，避免下一次从原生面板开录时页面被误判为内联而不再重载。
         inlineRecording = false;
         // 暂停也是同一轮，用户显式停止时必须能真正结束本轮；只有 idle 才是无轮可停。
@@ -3300,6 +3343,13 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
     }
 
     @Override public void onAsrState(AsrClient client, String state) {
+        // P0-1：闭合码进观测（1000/1011 视为正常，1006 等异常码即时告警）。
+        if (state != null && state.startsWith("closed(")) {
+            try {
+                int code = Integer.parseInt(state.substring(7, state.indexOf(')')).trim());
+                AsrDiag.get().upstream(0, code);
+            } catch (Exception ignored) {}
+        }
         runOnUiThread(() -> {
             if (state.startsWith("error")) appendLine("[" + client.label() + "] " + state);
             else if (state.equals("connected") && eventCount == 0) status.setText("已连接（" + client.label() + "），等待音频事件…");
@@ -3345,6 +3395,7 @@ public final class AsrActivity extends Activity implements AsrClient.Listener {
         if (!"interim".equals(type) && !"final".equals(type)) return;
         eventCount++;
         if ("final".equals(type)) {
+            AsrDiag.get().finalEvent(client.label(), offset, event.optString("text", "").length());
             archive.addFinal(
                     event.optString("text", ""),
                     (long) event.optDouble("startMs", 0),

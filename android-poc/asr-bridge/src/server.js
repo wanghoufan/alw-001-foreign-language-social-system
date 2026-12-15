@@ -426,6 +426,41 @@ export async function createAsrBridgeServer(options = {}) {
     httpJson(res, 404, { ok: false, error: 'not found' });
   });
 
+  // P0-1 观测：中继侧只记「会话开/关(码)/入帧/出事件(类型)/上游错误码/队列溢出」，不记文本与音频。
+  const diagOn = String(env.ASR_DIAG ?? '1') !== '0';
+  const diag = {
+    sessionsOpened: 0,
+    sessionsClosed: 0,
+    closeCodes: Object.create(null),
+    framesIn: 0,
+    bytesIn: 0,
+    eventsOut: 0,
+    finals: 0,
+    interims: 0,
+    sessionEnded: 0,
+    errors: 0,
+    errorCodes: Object.create(null),
+    queueOverflow: 0,
+    win: { framesIn: 0, eventsOut: 0, finals: 0, errors: 0 },
+    lastAt: 0,
+  };
+  const diagTimer = diagOn
+    ? setInterval(() => {
+        const now = Date.now();
+        if (diag.win.framesIn === 0 && diag.win.eventsOut === 0 && diag.sessionsClosed === 0) return;
+        const codes = Object.entries(diag.closeCodes).map(([k, v]) => k + ':' + v).join(',') || '-';
+        logger.info(
+          `[asr-diag] sum mode=${modeInfo.mode} sessions=${diag.sessionsOpened}/${diag.sessionsClosed}` +
+            ` close=${codes} frames=${diag.win.framesIn} events=${diag.win.eventsOut}` +
+            ` finals=${diag.win.finals} errors=${diag.win.errors}` +
+            ` totalBytes=${diag.bytesIn} overflow=${diag.queueOverflow}`,
+        );
+        diag.win = { framesIn: 0, eventsOut: 0, finals: 0, errors: 0 };
+        diag.lastAt = now;
+      }, Math.max(50, Number(env.ASR_DIAG_INTERVAL_MS || 10_000)))
+    : null;
+  diagTimer?.unref?.();
+
   const wss = new WebSocketServer({ noServer: true });
 
   const rateBuckets = new Map();
@@ -669,9 +704,22 @@ export async function createAsrBridgeServer(options = {}) {
       mockSession: null,
     };
     clients.add(client);
+    diag.sessionsOpened += 1;
 
     const sendEvent = (event) => {
       client.eventCount += 1;
+      diag.eventsOut += 1;
+      diag.win.eventsOut += 1;
+      if (event.type === 'final') { diag.finals += 1; diag.win.finals += 1; }
+      else if (event.type === 'interim') diag.interims += 1;
+      else if (event.type === 'session' && event.status === 'ended') diag.sessionEnded += 1;
+      else if (event.type === 'error') {
+        diag.errors += 1;
+        diag.win.errors += 1;
+        const code = String(event.code || 'ERROR');
+        diag.errorCodes[code] = (diag.errorCodes[code] || 0) + 1;
+        if (code === 'ASR_QUEUE_OVERFLOW') diag.queueOverflow += 1;
+      }
       const output = {
         ...event,
         sessionId,
@@ -971,6 +1019,9 @@ export async function createAsrBridgeServer(options = {}) {
 
       if (isBinary) {
         const buffer = Buffer.isBuffer(data) ? data : Buffer.from(data);
+        diag.framesIn += 1;
+        diag.win.framesIn += 1;
+        diag.bytesIn += buffer.length;
         client.inputBytes += buffer.length;
         client.unbudgetedBytes += buffer.length;
         pending = Buffer.concat([pending, buffer]);
@@ -1048,6 +1099,8 @@ export async function createAsrBridgeServer(options = {}) {
     });
 
     ws.on('close', (code) => {
+      diag.sessionsClosed += 1;
+      diag.closeCodes[String(code)] = (diag.closeCodes[String(code)] || 0) + 1;
       clients.delete(client);
       client.ended = true;
       if (client.mockSession) {
@@ -1091,6 +1144,7 @@ export async function createAsrBridgeServer(options = {}) {
   async function close() {
     if (closing) return;
     closing = true;
+    if (diagTimer) clearInterval(diagTimer);
 
     for (const client of clients) {
       try {
