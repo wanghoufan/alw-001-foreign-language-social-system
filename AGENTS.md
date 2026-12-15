@@ -41,3 +41,7 @@
 - 组合服务：`bash socialmate-v1.2/service-all.sh health`（8790/8791/8781/8782）。
 - 真机取证：`node scripts/sm-cdp.mjs "<js>"`（adb forward + WebView DevTools，只连 127.0.0.1）。
 - 真实数据、密钥、`.env` 不入库；`SocialMate-Data/` 已 gitignore。
+## SDD Lite 当前接续（2026-12-15，仅核心故障专项）
+- 现役中央总规范V1.5-R2、证据闭环V1.4-R1（开工现读最新版）；项目原则 `.specify/memory/constitution.md`。
+- 唯一入口 `docs/handoff/HANDOFF.md` → `specs/001-现场录制与翻译/intent.md`、`spec.md`、`plan.md`、`tasks.md`；tasks唯一动态状态；原计划为历史或原网页任务参考，不另建台账。
+- 全部既有守卫保留。仅核心隔离修复/候选构建获批，其他Android冻结，真机、真实付费、发布另行授权。按中央§3.5.5/6保护PROD，区分DEV/QA/RC；收尾跑中央check-sdd.mjs。

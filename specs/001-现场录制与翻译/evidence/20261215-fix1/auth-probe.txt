@@ -1,0 +1,12 @@
+# 鉴权分支实测（只读探测，无有效令牌，不产生付费调用） 2026-12-15T06:36:29Z
+
+8791(本机 LocalServer, 页面默认同源)
+ POST /api/ai/draft-en 无令牌        -> 401 TOKEN_REQUIRED 生成英文草稿需要归档访问令牌
+ POST /api/ai/draft-en 伪造令牌      -> 401 UNAUTHORIZED 归档令牌无效
+ POST /api/ai/translate 无 consent   -> 403 CONSENT_REQUIRED 翻译前需要对这一句明确同意
+
+8781(archive-receiver) / 8782
+ POST /api/ai/draft-en               -> 404 NOT_FOUND （该端口未挂 /api/ai/* 路径）
+
+结论：手机本机=Mac 同源的 8791 上 401/403 分支均已实测；8781/8782 不提供 /api/ai/*，
+因此"Mac 中继侧鉴权 401"不能写成实测通过，只能写"本机 8791 实测 + 页面 A/B 用例覆盖"。

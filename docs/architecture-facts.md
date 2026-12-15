@@ -1,6 +1,15 @@
 # ALW-001 架构与构建事实
 
-更新：2026-11-06
+更新：2026-12-15
+
+## 当前快照（2026-12-15 复盘核对）
+
+- 版本：**0.9.69 / vc137**，Debug APK 约 55 MB，SHA-256 前 24 位 `3b4d2fa4d1b64c74a7c8675d`；已 `install -r` 到 OPPO PLG110（`lastUpdateTime 2026-12-15 17:46:13`）。签名仍为 `8e82a797…11cf3`（`~/.android/debug.keystore`，DN `CN=Android Debug`）。
+- 构建链（现行）：`JAVA_HOME=/opt/homebrew/opt/openjdk@17` + `$HOME/android-toolchain/gradle-8.14.3` + `GRADLE_USER_HOME=$HOME/.gradle-alw001` 离线 `:app:assembleDebug`；`apksigner`/`aapt2` 同需该 JAVA_HOME，build-tools `~/Library/Android/sdk/build-tools/35.0.0`。上文 0.9.32 段的 Gradle 8.9 工具链是历史口径。
+- 页面 `socialmate-v1.2/index.html`：消息顺序**最新在最上**（`smVisibleMessages` 降序 + `appendBubble` `afterbegin`），「载入更早」在末尾，`smTopGap()<=40` 才自动跟随，`#backlatest` 浮层在底部。接话建议**只手动刷新**（`#suggRefresh` 四态），新建议只更新角标不替换内容。
+- 端口分工（12-15 实测）：`8791` = 本机 LocalServer（页面同源），`/api/ai/draft-en` 无令牌 401 `TOKEN_REQUIRED`、伪 token 401 `UNAUTHORIZED`、`/api/ai/translate` 无 consent 403 `CONSENT_REQUIRED`；`8781` = `socialmate-prototype/ai-gateway/archive-receiver.mjs`（需 `SM_ARCHIVE_TOKEN` ≥24 字节）；`8781`/`8782` 对 `/api/ai/*` 返回 404，即未挂载。
+- 观测：`AsrDiag`（`AsrActivity` 开录处 `setSink(Log.i("SocialMateDiag",…)).setEnabled(config.getBoolean("diag_log",true))`，每 10 秒 `diag sum`，不记原文/音频/令牌）；中继 `ASR_DIAG=0` 可关。
+- 归档上传现状：`files/archive/state.json` 长期 `syncState=TOKEN_WARMING`、`everSynced=false`、`tokenSource=device-pairing` —— 本机归档从未成功上传（未修，未补传）。
 
 ## 并行工作区
 

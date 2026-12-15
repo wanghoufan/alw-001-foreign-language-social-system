@@ -1,0 +1,23 @@
+== 生产入口：观测开关与输出 ==
+2812:        boolean diagOn = config.getBoolean("diag_log", true);
+2813:        AsrDiag.get().setSink(diagOn ? line -> android.util.Log.i("SocialMateDiag", line) : null)
+2814:                .setEnabled(diagOn);
+
+== 生产调用点计数 ==
+android-poc/app/src/main/java/app/socialmate/dualmic/AsrActivity.java:14
+android-poc/app/src/main/java/app/socialmate/dualmic/AsrDiag.java:2
+android-poc/app/src/main/java/app/socialmate/dualmic/SessionArchive.java:4
+android-poc/app/src/main/java/app/socialmate/dualmic/TencentAsrClient.java:2
+android-poc/app/src/main/java/app/socialmate/dualmic/local/LocalServer.java:5
+
+== 上游批次/返回码 ==
+android-poc/app/src/main/java/app/socialmate/dualmic/TencentAsrClient.java:46:        AsrDiag.get().upstream(0, code);
+android-poc/app/src/main/java/app/socialmate/dualmic/TencentAsrClient.java:95:        if (list.length() > 0) AsrDiag.get().upstream(list.length(), 0);
+android-poc/app/src/main/java/app/socialmate/dualmic/AsrActivity.java:3350:                AsrDiag.get().upstream(0, code);
+
+== 翻译结果 ==
+300:                    if (path.equals("/api/ai/translate")) result = direct.translate(req);
+305:                    if (isTrans) AsrDiag.get().translate(dir, okTranslate(result), codeTranslate(result),
+310:                    if (isTrans) AsrDiag.get().translate(dir, false,
+322:                    AsrDiag.get().translate(path.equals("/api/ai/draft-en") ? "zh" : "en", ok,
+328:                    AsrDiag.get().translate(path.equals("/api/ai/draft-en") ? "zh" : "en", false,

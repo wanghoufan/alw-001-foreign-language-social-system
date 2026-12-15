@@ -1,0 +1,12 @@
+FAIL - 189 条渲染上旧下新（DOM 顺序 = 时间顺序） :: const not found: SM_LATIN_RE
+FAIL - 主视图窗口 80 条不丢历史（总数不变，仅渲染窗口） :: const not found: SM_LATIN_RE
+FAIL - 末尾追加 1 条：DOM 仍升序，最新在最后 :: const not found: SM_LATIN_RE
+FAIL - 在底部（gap≤40）追加：自动跟到最新 :: const not found: SM_LATIN_RE
+FAIL - 上翻读取（gap>40）追加：阅读锚点偏移 ≤2px :: const not found: SM_LATIN_RE
+FAIL - 窗口淘汰首条时锚点仍 ≤2px :: const not found: SM_LATIN_RE
+FAIL - 迟到译文不改原句顺序 :: const not found: SM_LATIN_RE
+FAIL - 回到最新：滚到底且 gap≈0 :: const not found: SM_LATIN_RE
+FAIL - 窗口扩展（载入更早）后顺序不变且条数增加 :: const not found: SM_LATIN_RE
+FAIL - 48 条混排（含乱序到达时间戳）仍按到达顺序稳定渲染 :: const not found: SM_LATIN_RE
+
+合计 10 通过 0 失败 10

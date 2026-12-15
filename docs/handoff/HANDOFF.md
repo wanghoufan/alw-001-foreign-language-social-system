@@ -1,92 +1,70 @@
 # HANDOFF · SocialMate（ALW-001 外语社交系统）
 
-> 交接：2026-11-20 ｜ 分支 main ｜ **当前：0.9.66/vc134 已装 Note 12 Pro；复习拆成「本日/本周 × 课程/随手」两块，查询自动提词组；10 题试点包仍等试跑结果**
-> N08 计划：`docs/plan/P001-N08-Expression-CourseWeeklyPractice-V1.2-Approved-20261115.md` ｜ 原型 `docs/design/n08/`
-> 复习卡设计：`docs/design/n08/REVIEW-DESIGN-V1.md` ｜ 两课试点 `docs/design/n08/pilot-2-lessons.md`（+ `.json`）
+> 2026-12-15 阶段复盘后交接 ｜ 分支 main ｜ 已装 **0.9.69(137)**（OPPO PLG110，DEV 候选覆盖安装，数据保留）
+> 现役专项唯一入口：`specs/001-现场录制与翻译/` 四件套；状态只认 `tasks.md`。
+> 复盘前原文：`docs/archive/handoff-20261215-pre-retro.md`；N08 课程线历史见该归档。
 
 ## 0. 常驻指针
 
-- 架构 / 端口 / 版本 / 构建：`docs/architecture-facts.md` ｜ 风险：`docs/risks.md`
-- 踩坑：`agent.md`（归档 `docs/archive/agent-pitfalls-*.md`）
-- 版本指针：项目根 `VERSION.md`（真源 `009-软件管家/版本台账.md` §H，已登记 0.9.40(108)，**0.9.41→0.9.66 未登记**）
-- 门禁 skill：`webview-page-state-guard-local-zh`（页面/出包）｜`n08-card-curation-guard-local-zh`（复习卡内容）
-- 设备：`--profile trae` → Redmi Note 12 Pro（USB），绑定持续保留
-- 真机取证：`node scripts/sm-cdp.mjs "<js>"`；自检 `node scripts/n08-responsive-check.mjs`
-- 课程源（只读）：`/Volumes/三星/H-DL-OB笔记/003祖成英语90天陪练168节课程/3-场景实战课【105节】`
+- 架构 / 端口 / 版本 / 构建：`docs/architecture-facts.md` ｜ 风险：`docs/risks.md` ｜ 踩坑：`agent.md`
+- 版本真源：项目根 `VERSION.md`（0.9.69 / vc137）｜ 历史流水：`009-软件管家/版本台账.md` §H
+- SDD：`specs/001-现场录制与翻译/{intent,spec,plan,tasks}.md`；原则 `.specify/memory/constitution.md`
+- 门禁 skill（项目根）：页面 `webview-page-state-guard-local-zh`｜语音 `android-voice-selftest-local-zh`｜卡片 `sm-card-regression-local-zh`｜复习卡 `n08-card-curation-guard-local-zh`｜媒体 `webview-media-control-guard-local-zh`｜覆盖安装 中央 `android-true-device-qa-orchestrator-local-zh`
+- 组合服务：`bash socialmate-v1.2/service-all.sh health`（8790/8791/8781/8782）
+- 真机取证：`node scripts/sm-cdp.mjs "<js>"`（adb forward + WebView DevTools，只连 127.0.0.1）；观测日志 `adb logcat -s SocialMateDiag`
+- 出包：`cd android-poc && JAVA_HOME=/opt/homebrew/opt/openjdk@17 sh build-apk.sh`（产物 `app/build/outputs/apk/debug/app-debug.apk`）
+- 设备：OPPO PLG110（`3B15CW00KND00000`，正式包装机机）；其余在线机不写死
 
 ## 1. 当前进展
 
-### 1.1 已收口（历史）
+### 1.1 本轮（2026-12-15）核心链路第一批整改 + 页面改版
 
-- V1.4–V1.7、N06、N07：见 §5 与归档。
-- N08-A（11-14~15）：聊天页 3:2、满屏、单渲染口径、字幕行防抖，0.9.40/vc108。
+- **观测（P0-1）**：新增 `AsrDiag.java` / `TimelineClock.java` / `SyncState.java` / `OutboxPlan.java`；`AsrActivity` 开录即 `setSink(Log.i SocialMateDiag)` + `setEnabled(diag_log)`，每 10 秒 `diag sum`；中继 `asr-bridge/src/server.js` 加同口径计数与 `[asr-diag] sum`（`ASR_DIAG=0` 可关）。
+- **双译（P0-2）**：页面逐条自动翻译（中→英走 `draft-en`，英→中走 `translate`），稳定消息 ID 去重、并发 2、原气泡回填、8 秒超时可重试；关闭/interim/mock/重放不发请求。
+- **阅读方向（P0-3 → 用户 12-15 改口径 P0-3b）**：**最新一句在最上面**（`smVisibleMessages` 降序 + `appendBubble` `afterbegin`），距顶 ≤40px 才跟随，下翻保留锚点，`回到最新 ↑` 浮层在底部。
+- **接话建议**：改为**手动刷新**（`#suggRefresh` 四态：换一批 / 更新+红点 / 刷新中 / 重试），新建议只亮角标不替换内容。
+- **同步提示（P0-4）**：`SyncState` 七态 + 页面 `smSyncPill`，`CONFIG` 在出网前判定。
+- **时间轴（P1）**：录制时钟与计费时钟分离，轮换不再回到 300/300/300，重连保留累计偏移。
+- **测试**：页面 51 条（双译 20 + 阅读 10 + 建议 21）、Java 40 条（Diag 27 + Outbox 5 + LinkSim 8）、中继新增 2 条（全量 56/56）。
+- **装机**：0.9.67(135) → 0.9.69(137)，`install -r`，签名 `8e82a797…` 一致；`shared_prefs` 7 个、outbox 34 份、`socialmate_local.db` 均在。
+- **用户真机自测两次**（我未旁观）：17:39 会话 7 条定稿（37 秒）、16:05 会话 22 条（81 秒）；`state.json` 已出现 `syncState=TOKEN_WARMING`。
 
-### 1.2 N08-B 表达页（11-16，0.9.41→0.9.59）
+### 1.2 历史（压成指针）
 
-- **六 Tab**：话题｜海南｜聊天｜表达｜关于我｜人物；原五页不回归。
-- **表达页**：控制键全部上移顶栏（47px，5 键无裁切）；说中文/查英文/粘贴/本周/课程；搜索+四档筛选；收藏与多选；课程二级页。
-- **课程索引**：100 课 / 699 句候选；4-56 纯中文谜语课仍为空；`Bonus Time` 6 课按用户要求**不显示、不入卡**（可练 94 课）。
-- **语音捕获**：复用原生录音与实时字幕，跨重载用 sessionStorage（20s TTL），累计 final + 静默 900ms 提交。
-- **周包**：5/10/15 题；提示词含纪律+评分+题库+答案（禁止提前透露）+「待填」回填块；回贴 `题号 | 结果`，容忍 ``` 围栏。
-- **持久化**：`/v12/api/n08` ↔ SQLite `meta.n08.state`，强杀重启留存。
-- **复习卡策展**：`scripts/n08-curate-cards.mjs` 走 DeepSeek，原句逐字 + 变式（person/form/object/tense）+ 第二遍质检（两课实测 6→5、5→4）。
-
-### 1.3 两课试点（已预制进 App，2026-11-18 调通）
-
-- 1-02《家庭成员（下）》5 张、2-17《机舱服务1》4 张，共 27 条（原句 9 + 变式 18）。
-- 题库 `n08w-20261118-10-4e18c2a8`，10 题 = 5 张卡 ×（原句 + 一条变式），题干标注「（换人称/换句式/换对象）」。
-- 提示词成品：`docs/design/n08/pilot-2-lessons-prompt.md`（可直接粘豆包/GPT）。
-- 已修：单一模式补不满（③b 候补补满）、变式题套情境前缀（课程条目统一模式 3 + tag）、「转复习卡」全重复时误报没有卡片、空库保存清空服务端题库。
-
-### 1.4 表达页体验修复（11-19，0.9.64→0.9.65）
-
-- **原地录音**：`requestInlineRecording()` + 页面 capture 分支，录音不再重载到 `?live=1`、不再跳聊天页；Note 12 Pro 上已用真人语音端到端验证（腾讯直连字幕 → DeepSeek 翻译 → 入库）。
-- **粘贴即见**：粘贴内容先解析预览（逐条 / 整段双语 / 词组），确认后存为「双语片段」置顶显示；不再出现「粘贴完不知道在哪」。
-- **片段播放**：听全文 / 中文 / 英文 / 词组 + 暂停 / 继续 / 停止 / 重试，复用豆包 Web Audio 队列，真机验证 6 项混合队列无原生回退。
-- **批量删除**：表达支持全选/多选删除，片段支持单条删除，均有页内二次确认。
-- **复盘收口**：页面状态门禁 skill 增至九项（新增「原地录音不跳页」「导入结果可见」），AGENTS.md 回执同步；踩坑表超预算段已迁 `docs/archive/agent-pitfalls-20261109-to-20261110.md`。
-
-### 1.5 复习分块（11-20，0.9.66）
-
-- **顶部**：去掉「查英文」，改为说中文 / 粘贴 / 课程 / 本日 / 本周。
-- **复习面板**：本日或本周 → 课程复习（原三模式提示词）+ 随手巩固（整句 / 整段复述 / 词组，新 `n08CasualPrompt`），两套题互不混排。
-- **查询提词组**：`draftEn` 一次返回 `{en, phrases[]}`；条目存 `phrases` 与 `kind`，复习时词组题直接取用。
+- 0.9.40–0.9.67：N08 表达页 / 课程索引 / 原地录音 / 粘贴片段 / 复习分块 → `docs/archive/handoff-20261215-pre-retro.md`
+- 0.9.68(136)：第一批整改首包 → `docs/review/ALW001-第一批整改回执-2026-12-15.md`
 
 ## 2. 下一步
 
-1. **等用户这 10 题试跑结果**（豆包/GPT 口头作答 → 回贴），核验分模式成绩与错题优先级；回填被拒按弹的提示定位。
-2. **扩课**：确认这两课效果后按同流程扩到 94 课（每课 2–6 卡，全部过质检），待用户拍板扩法。
-3. **收尾**：版本登记（见 §3）；push 待授权。
-4. **真人语音复验**：表达页原地录音的真人字幕、片段「听全文」实听效果（本轮只验证链路与引擎日志）。
-5. **复习试跑**：用「本日」生成随手巩固包，粘给豆包/GPT 跑一轮，再回填成绩；课程包等本周有转卡课程后再测。
+1. **看现场观感**：新句插入是否还有可感知跳动、建议区高度是否够两条、`回到最新` 是否挡手（用户手持 1–2 分钟即可）。
+2. **归档上传未通**：`state.json` 一直 `syncState=TOKEN_WARMING` / `everSynced=false`（`tokenSource=device-pairing`）；按 `SyncState` 七态定位是未配对还是设备令牌换不到，**不得自动配对、不得补传真实队列**。
+3. **T002–T007**：`tasks.md` 里 REOPENED/PARTIAL 的生产阻塞项（20 帧丢弃、flush 竞态、默认 `paired()`、文件名去重）逐条修；T008 真机每步要授权。
+4. **现场三项指标**：译文 P95 ≤3 秒、断网 30 秒恢复 15 秒内出新标记、静音 90 秒不误重连——全 `NOT_RUN`。
 
 ## 3. 未完成 / NOT_RUN
 
-- **版本登记 BLOCKED**：1.5.0 门禁要求干净工作区 + 机构 `build-record`；当前有他人 `docs/relay/CURRENT_TASK.md` 改动，且本机无 build-record → `E_DIRTY_WORKTREE` + `E_NO_BUILD_RECORD`，按「未登记」处理。
-- **已推送**：origin/main = `bb3d627`（2026-11-20）；本次 HANDOFF 两点回写尚未提交。
-- **原地录音已通过真人验证**（2026-11-20，Note 12 Pro）：说一句中文后原地出现「我不知道这样怎么表达。」并生成英文入库，未跳页。
-- **片段倍速未接**：豆包 Web Audio 当前无播放速率控制，控制条只提供循环与播放/暂停/停止。
-- 两课试点**未真人口语验证**；泛化质量只经模型质检，未人耳复核。
-- 题库现 27 条是本轮重建的：11-18 清空事故（见 `docs/risks.md`）丢了此前 29 条口语测试条目，不可恢复。
-- 4-56 课仍 0 条（纯中文谜语讲解）；这两课无模式 1 词组卡。
-- N07 遗留：3 分钟长测、430px、说话人归属未测。
+- 真机：页面 `scrollWidth` 尺寸实测、建议区像素、`回到最新` 遮挡、译文 P95、断网恢复、静音不误重连 → 全 `NOT_RUN`。
+- 归档上传：本机从未成功（`everSynced=false`），32/33 份一直 pending；**没修**，也没补传。
+- 「录不全」根因：四类候选（WS 半开 / 重连不上行 / 轮换丢音 / 积压冲刷）只有模型级证据，**当晚属哪一类未知**；452.044 秒历史空档**未修复**，缺失对话**未恢复**。
+- `tasks.md` T006/T007 `NOT_RUN`；T008 由 `BLOCKED` 改为「受限进行中」，仅覆盖安装 + 用户自测，未签收。
+- 模型/档位无法自证：任务书写 GPT-6.3 Astra / Medium，一律记「未验证」。
+- 版本登记：0.9.68/0.9.69 只有本机构建，无机构 build-record → `VERSION.md` 已更新但中央台账**未登记**（如实记未登记）。
 
 ## 4. 红线
 
-- 详见 `docs/risks.md`；密钥只在服务端/Keystore；MOCK/合成语音/编译通过不得写成真人验收。
+- 详见 `docs/risks.md`；密钥只在服务端/Keystore；MOCK / 合成语音 / 编译通过**不得**写成真人验收。
 - 预算：腾讯 ASR 2 元、P066 3 元/月、DeepSeek 1 元/日、豆包 2 元/日；不得擅自调大。
-- **同一列表一个渲染入口**；跨重载状态外置带 TTL；日期禁 UTC 截取。
-- **复习卡铁律**：字段按真实 JSON 读、原句逐字、泛化是句式变式不是换词、生成后必过质检、条数按内容量。
-- push / 发布 / 收费调用需用户明确指令。
+- 禁 `adb uninstall` / `pm clear` / 删 `shared_prefs` / 改配对 / 改密钥 / 补传真实队列 / 回写历史记录。
+- 同一列表一个渲染入口；跨重载状态外置带 TTL；日期禁 UTC 截取。
+- 页面顺序口径以用户 2026-12-15 明确要求为准：**最新在最上**（覆盖此前的「上旧下新」）。
+- 发布 / 收费调用 / 推送需用户明确指令；`socialmate-web/` 与学习资料不动。
 
 ## 5. 三日流水
 
-- 2026-11-16 上午：N08 表达页落地（六 Tab、课程索引、语音捕获、SQLite、周包回填），0.9.41→0.9.54，首轮口语回填入库（4 weak / 1 learning）。
-- 2026-11-16 下午：控制键上移顶栏、课程转卡修字段、Bonus Time 排除、抽取兜底与不硬砍、两课复习卡大模型策展 + 质检并预制（0.9.55→0.9.59）。
-- 2026-11-18：修组包补满/变式标注/转卡文案三态/空库保存守卫，题库重建 27 条并出 10 题试点包（0.9.60→0.9.63），提示词交付用户试跑。
-- 2026-11-19：表达页原地录音（原生 `requestInlineRecording`）、粘贴解析预览与双语片段播放、批量删除，真机验证通过（0.9.64→0.9.65）。
-- 2026-11-20：Note 12 Pro 接管并填 Key；去「查英文」、查询自动提词组、复习拆「本日/本周 × 课程/随手」（0.9.66）。
+- 2026-12-13：无代码；HANDOFF 仅记候选与授权待定。
+- 2026-12-14：现场使用（`sess_20261214T112759_0e3a43`，189 条，最长相邻定稿间隔 452.044s，结束时间由 `recoverStaleSession` 补写）。
+- 2026-12-15：两份材料冲突校正 → 第一批整改（观测/双译/阅读/同步/时间轴）→ 0.9.68 装机 → 用户报「顺序乱、建议一直跳」→ 改最新在上 + 建议手动刷新 → 0.9.69 装机 → 用户自测两段（7 条 / 22 条）。
 
 ## 6. 接续提示词
 
-读 §0–§6：0.9.66/vc134 已装 Note 12 Pro；按 §2 先跑复习与 10 题试点，登记与 push 需用户授权。
+读 §0–§6：现役 0.9.69(137) 已装 OPPO，页面为「最新在最上 + 建议手动刷新」，观测用 `adb logcat -s SocialMateDiag`。下一步先解 `TOKEN_WARMING` 归档上传与 `tasks.md` T002–T005，真机与付费每步需授权。

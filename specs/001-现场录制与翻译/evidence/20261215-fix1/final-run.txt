@@ -1,0 +1,43 @@
+=== dual 2026-12-15T06:36:14Z ===
+PASS - 超时（8 秒无响应）可见并可重试 
+
+合计 20 通过 20 失败 0
+=== reading ===
+PASS - 48 条混排（含乱序到达时间戳）仍按到达顺序稳定渲染 
+
+合计 10 通过 10 失败 0
+=== probe ===
+    "阅读_渲染条数": 80,
+    "阅读_首条": "m0109",
+    "阅读_末条": "m0188",
+    "阅读_是否升序": true,
+    "阅读_有载入更早入口": true,
+    "阅读_有回到最新入口": true,
+    "阅读_上翻时3条新句造成的scrollTop漂移": 0,
+    "同步_能显式提示的状态数": "7/7",
+    "同步_可提示状态": "unpaired,warming,offline,unauthorized,forbidden,config,ready"
+  },
+  "notes": []
+}
+
+=== java ===
+--- DiagTests ---
+PASS - 观测：没有记录正文/音频/令牌的入口
+
+合计 27 通过 27 失败 0
+--- OutboxPlanTest ---
+PASS - 正常队列 3 份原样投递
+
+合计 5 通过 5 失败 0
+--- LinkSimTest ---
+PASS - 观测汇总：一轮里能串起帧、批次、定稿、写盘、页面、翻译
+
+合计 8 通过 8 失败 0
+--- TimelineLegacy ---
+错误: 在类 TimelineLegacy 中找不到 main 方法, 请将 main 方法定义为:
+   public static void main(String[] args)
+否则 JavaFX 应用程序类必须扩展javafx.application.Application
+=== relay new ===
+# tests 2
+# pass 2
+# fail 0

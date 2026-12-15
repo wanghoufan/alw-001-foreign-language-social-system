@@ -1,0 +1,18 @@
+       探活识别=20s，补发前缓存=20，补发=20，丢弃最旧=80
+PASS - 故障A WS 半开：20 秒探活超时被识别，期间 0 条定稿
+       重连后发帧=300，定稿=0，重连次数=1
+PASS - 故障B 重连后新帧不上行：帧在发、定稿 0（观测可区分）
+       轮换失败点偏移=300500ms，重连偏移=300500ms
+PASS - 故障C 轮换建连失败：偏移继续前进且不倒退
+       积压 50s，缓存 20，丢弃最旧=480，补发=20
+PASS - 故障D 积压冲刷：只补最近 20 帧，丢弃最旧并计数
+       90 秒静音：重连=0，轮换=0，发帧=900
+PASS - 对照E 正常静音 90 秒：不触发重连
+       单包 3 句 → 定稿 3 条，偏移=[5200, 5400, 5600]
+PASS - 对照F 上游单包多句：一句一条定稿，偏移递增
+       30 分钟轮换=6，标记=360，最大偏移=1800000ms
+PASS - 观测口径：30 分钟连续轮换，标记偏移不倒序、偏差 <2s
+       汇总行: diag sum rec=0ecb9954 route=direct-cloud gen=2 frames=1 finals=1 upBatches=1 upEvents=3 lastCode=0 resent=0 archOk=1 archFail=0 page=1 trOk=1 trFail=0 trAvg=900 trMax=900 | upstream code=1006 gen=1 | upstream code=1006 gen=1 | rollover failed track=mix
+PASS - 观测汇总：一轮里能串起帧、批次、定稿、写盘、页面、翻译
+
+合计 8 通过 8 失败 0

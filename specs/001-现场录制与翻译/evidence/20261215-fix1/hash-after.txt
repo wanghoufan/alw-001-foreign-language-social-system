@@ -1,0 +1,15 @@
+# 本轮改动文件哈希 2026-12-15T06:36:35Z
+HEAD eb9768f1364875f9b91959a1cb0c3802f249e177
+d3ba4651fab93e25a74ba55fc3afb5ae7697c262ddbdb2b48ad1a2837b88a1d0  socialmate-v1.2/index.html
+2541d67b08e626dbee052047fb147c97294958ef0feea3e5367160953aff2624  android-poc/app/src/main/java/app/socialmate/dualmic/AsrDiag.java
+b86e411ea303d0ce1410528716f4f4369dd6e48c5b9f07e86679715c69d4923d  android-poc/app/src/main/java/app/socialmate/dualmic/TimelineClock.java
+2a9d375ecff38925c3afbb6d0e8700255e35621af080b1dbbacbb44df2e99979  android-poc/app/src/main/java/app/socialmate/dualmic/SyncState.java
+601a6d6dbd7c343da5e709351a4d2cc656fd0936493b386a692665ab8d6ebe2c  android-poc/app/src/main/java/app/socialmate/dualmic/OutboxPlan.java
+f2959773ffa6b6c49dde768f57e4d09d7e379e2f0aff1cd5bd0b742f4d622b62  android-poc/app/src/main/java/app/socialmate/dualmic/AsrActivity.java
+b493cd41129d53e442950fcd35d4062c90046f588aa16c320ff7151a7e0f7492  android-poc/app/src/main/java/app/socialmate/dualmic/SessionArchive.java
+31e09c4f864a9f88451088c9ca6c122c530cb55ccdf5844ac453e32393e467f9  android-poc/app/src/main/java/app/socialmate/dualmic/TencentAsrClient.java
+4e79f1ba22ace9c3d3d95372dcbc1b3883c1d1dca4b8b5e56f79fdbe5b691e0f  android-poc/app/src/main/java/app/socialmate/dualmic/local/LocalServer.java
+f643611bcd23b0965dfcb5f3efaffdc14f85081217f0bd9dc350cc51895a6ae2  android-poc/asr-bridge/src/server.js
+155e5c205216651b977edd459d648f7ef0da596549265cbb91585ea8c9445e8d  android-poc/asr-bridge/test/diag.test.js
+
+修前页面哈希 f331a82ace1116762287740e6e5059d2e62526d40770d13664628ebbef05a524 (.local/fix-1215/before/index.html)

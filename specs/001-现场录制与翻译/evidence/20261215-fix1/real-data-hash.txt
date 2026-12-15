@@ -1,0 +1,16 @@
+# 真实数据前后哈希（只读，本轮零写入）  2026-12-15T06:36:29Z
+
+## Mac 真实归档 ~/Documents/SocialMate/Conversations/2026
+live  72 files agg=92dff3743606c8246cdbb50af20079ec929656d84c01c3b7324f05ad60d6d3e3
+snap  72 files agg=92dff3743606c8246cdbb50af20079ec929656d84c01c3b7324f05ad60d6d3e3  (.local/recheck-1215/archive)
+diff  []  同一集合，逐文件 sha256 全等
+
+## 手机 outbox（两份独立只读快照）
+diag/outbox   32 files agg=e0ee7a578685a88008bf07980918479310b8df71b164e541c3285d806f9b98f3
+phone.tar     32 files agg=e0ee7a578685a88008bf07980918479310b8df71b164e541c3285d806f9b98f3
+diff          []  集合相同、逐文件全等
+会话内容哈希（复核口径）1b11eab233637c3eeefaffe3532a94e192138479c6f37e39eb84ae8f3c771ff5
+state.json pending=32 lastErrorCode=CONFIG configMissing=true everSynced=false updatedAt=2026-12-15T05:46:38.047228Z (本轮未改)
+
+## 结论
+复核时快照 = 本轮开始前 live = 本轮结束后 live（Mac 侧逐文件 sha256 全等），说明本轮所有操作均为只读。

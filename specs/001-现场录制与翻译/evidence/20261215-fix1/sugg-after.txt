@@ -1,0 +1,23 @@
+PASS - 首次进入：内容自动填充一次（否则建议区空白）
+PASS - 首次进入：按钮为「↻ 换一批」
+PASS - 首次进入：角标隐藏
+PASS - 有新建议：内容不自动替换
+PASS - 有新建议：角标显示条数
+PASS - 有新建议：按钮变「↻ 更新」
+PASS - 有新建议：提示行出现且说明不会自动变
+PASS - 连续 4 次新建议：内容仍是第一次那份（不跳）
+PASS - 点刷新：内容替换为新一批
+PASS - 点刷新：角标清空
+PASS - 点刷新：按钮立刻变「刷新中…」并禁用
+PASS - 点刷新：会真的去请求建议服务（不是纯本地）
+PASS - 点刷新：内容替换后滚动回顶部
+PASS - 点刷新：AI 回来后按钮回「↻ 换一批」并解禁
+PASS - 失败：按钮变「重试」
+PASS - 失败：提示行给出原因
+PASS - 回归：showRecs 不再依赖 suggFreeze
+PASS - 回归：只有 force/首次才写 innerHTML
+PASS - 回归：右上角只有一个刷新按钮（旧 suggNewBadge 已移除）
+PASS - 回归：refresh-sugg 走 smSuggRefresh
+PASS - 回归：不再在触摸/滚动建议区时置 suggFreeze
+
+合计 21 通过 21 失败 0

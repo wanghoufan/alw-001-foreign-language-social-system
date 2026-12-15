@@ -1,0 +1,18 @@
+FAIL - 双译 20 中 + 20 英 + 5 混合：每句恰好一次、方向正确 :: const not found: SM_LATIN_RE
+FAIL - 重复投递同一 final：只请求一次 :: const not found: SM_LATIN_RE
+FAIL - 关闭状态：零请求 :: const not found: SM_LATIN_RE
+FAIL - 临时结果：零请求 :: const not found: SM_LATIN_RE
+FAIL - mock 事件：零请求 :: const not found: SM_LATIN_RE
+FAIL - 重放事件：零请求 :: const not found: SM_LATIN_RE
+FAIL - 原文透传视为失败并给出重试 :: const not found: SM_LATIN_RE
+FAIL - 401 鉴权失败可见 :: const not found: SM_LATIN_RE
+FAIL - 网络异常可见 :: const not found: SM_LATIN_RE
+FAIL - 重试入口会再发一次且只一次 :: const not found: SM_LATIN_RE
+FAIL - 手动译英只走 draft-en 一次 :: const not found: SM_LATIN_RE
+FAIL - 手动翻译只对英文生效，中文零请求 :: const not found: SM_LATIN_RE
+FAIL - 手动翻译英文走 translate 一次 :: const not found: SM_LATIN_RE
+FAIL - 混合句默认中→英，改向后再走英→中 :: const not found: SM_LATIN_RE
+FAIL - 渲染气泡零请求并显示现场译 :: const not found: SM_LATIN_RE
+FAIL - 并发上限 2：慢响应时不超发 :: const not found: SM_LATIN_RE
+
+合计 16 通过 0 失败 16
